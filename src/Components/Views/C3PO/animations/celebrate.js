@@ -51,15 +51,15 @@ export const createCelebrateTimeline = (
   tl.addLabel("prepare");
   // raise arms
   const raiseDuration = 0.3;
-  tl.to(body, { y: "-15", duration: prepareDuration }, "prepare");
+  tl.to(body, { y: "-2%", duration: prepareDuration }, "prepare");
   tl.to(
     leftLeg,
-    { rotate: "5deg", y: "+=10", duration: prepareDuration },
+    { rotate: "5deg", y: "+=4%", duration: prepareDuration },
     "prepare",
   );
   tl.to(
     rightLeg,
-    { rotate: "-5deg", y: "+=10", duration: prepareDuration },
+    { rotate: "-5deg", y: "+=4%", duration: prepareDuration },
     "prepare",
   );
   tl.to(

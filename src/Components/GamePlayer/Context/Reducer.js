@@ -9,7 +9,7 @@ export const GAME_PLAYER_ACTIONS = {
 
 export const initialState = {
   players: {},
-  player: new Player(DEFAULT_PLAYER_NAME),
+  player: null,
 };
 
 export const reducer = (state = initialState, action) => {

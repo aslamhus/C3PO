@@ -27,7 +27,7 @@ import { getBoundsRelativeToParent } from "../utils";
  *
  */
 export const useGameStage = () => {
-  const [state, dispatch] = useContext(GameStageContext);
+  const [state, dispatch, gameStageRef] = useContext(GameStageContext);
 
   const setGameStageView = (state) =>
     dispatch({
@@ -35,8 +35,9 @@ export const useGameStage = () => {
       payload: GAME_STAGE_VIEWS[state],
     });
 
-  const toggleShowLoader = (bool) =>
+  const toggleShowLoader = (bool) => {
     dispatch({ type: GAME_STAGE_ACTIONS.toggleShowLoader, payload: bool });
+  };
 
   const setConstraints = (constraints = { x: [0, "100%"], y: [0, "100%"] }) => {
     dispatch({ type: GAME_STAGE_ACTIONS.setConstraints, payload: constraints });
@@ -66,7 +67,7 @@ export const useGameStage = () => {
    * @returns {HTMLElement}
    */
   const getGameStage = () => {
-    const gameStage = state?.gameStageRef?.current;
+    const gameStage = gameStageRef?.current;
     if (!gameStage) {
       console.error("gameStage not rendered");
     }
@@ -82,9 +83,9 @@ export const useGameStage = () => {
    */
   const getPositionRelativeToGameStage = (el) => {
     if (!el.closest(".game-stage")) {
-      throw new Error(
-        `failed to get position of element relative to parent. Parent is not an ancestor of ${el.classList.toString()}`,
-      );
+      const msg = `failed to get position of element relative to parent. Parent is not an ancestor of ${el.classList.toString()}`;
+      console.error(msg, "game-stage", el);
+      throw new Error(msg);
     }
 
     return getBoundsRelativeToParent(el, getGameStage().parentElement);
@@ -97,11 +98,19 @@ export const useGameStage = () => {
    * @returns {Object} - { constraintsBroken, constraintBounds, elementBounds }
    */
   const doesElementBreakConstraints = (el) => {
-    let constraintsBroken = [];
-    const gameStage = getGameStage();
-    const constraintBounds = getComputedConstraints();
+    const elBounds = getPositionRelativeToGameStage(el, getGameStage());
+    return doRelativeBoundsBreakConstraints(elBounds);
+  };
 
-    const elBounds = getPositionRelativeToGameStage(el, gameStage);
+  /**
+   * Check if a bounds object breaks game stage constraints
+   *
+   * @param {*} elBounds
+   * @returns
+   */
+  const doRelativeBoundsBreakConstraints = (elBounds) => {
+    let constraintsBroken = [];
+    const constraintBounds = getComputedConstraints();
     if (elBounds.y + elBounds.height > constraintBounds.height) {
       constraintsBroken.push(constraints.bottom.name);
     }
@@ -127,8 +136,6 @@ export const useGameStage = () => {
         elementBounds: elBounds,
       };
     }
-
-    return false;
   };
 
   const triggerResize = () => window.dispatchEvent(new Event("resize"));
@@ -164,10 +171,12 @@ export const useGameStage = () => {
     setConstraints,
     getComputedConstraints,
     doesElementBreakConstraints,
+    doRelativeBoundsBreakConstraints,
     getPositionRelativeToGameStage,
     triggerResize,
     returnToStartScreen,
     blur,
     unBlur,
+    gameStageRef,
   };
 };

@@ -1,0 +1,55 @@
+@use "@styles/_vars";
+.control-keypad-container {
+  /* position: absolute; */
+  /* top: 0; */
+  /* background: rgba(17, 42, 17, 0.655); */
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: flex-start;
+  width: 100%;
+  flex-basis: 40%;
+  flex-shrink: 0;
+  flex-grow: 0;
+  gap: 1rem;
+  padding: 0.5cqw;
+  overflow: hidden;
+
+  .char-group-select {
+    display: flex;
+    justify-content: center;
+    gap: 1rem;
+    & .menu-button {
+      font-size: 1.2cqw !important;
+      background: transparent;
+
+      // color: vars.$primary-200;
+      // border-color: vars.$primary-600;
+      // border-radius: 10px;
+      &.active {
+        background-color: vars.$tertiary-300;
+        border: 1px solid vars.$tertiary-200;
+        color: white;
+      }
+    }
+  }
+  .control-pad-keys {
+    flex-grow: 1;
+    display: inline-flex;
+    flex-wrap: wrap;
+
+    justify-content: center;
+    align-content: center;
+  }
+}
+
+.control-keypad-container .break {
+  flex-basis: 100%;
+  width: 0;
+  height: 0;
+}
+
+.control-keypad-container.keypad-disabled {
+  opacity: 0.5 !important;
+  pointer-events: none;
+  cursor: default;
+}

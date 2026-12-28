@@ -2,8 +2,18 @@
 @import url("https://fonts.googleapis.com/css2?family=Bangers&display=swap");
 @import url("https://fonts.googleapis.com/css2?family=VT323&display=swap");
 @import url("https://fonts.googleapis.com/css2?family=Orbitron:wght@400;800&display=swap");
-
+@import url("https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400..800;1,400..800&family=Share+Tech+Mono&family=VT323&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap");
 /** Font sizes **/
+
+@font-face {
+  font-family: "star_jediregular";
+  src:
+    url("@fonts/starjedi/starjedi_regular-webfont.woff2") format("woff2"),
+    url("@fonts/starjedi/starjedi_regular-webfont.woff") format("woff");
+  font-weight: normal;
+  font-style: normal;
+}
 
 :root {
   /* --view-screen-font: 'VT323', monospace; */
@@ -11,6 +21,8 @@
   --speech-bubble-font: "Bangers", cursive;
   --star-wars-font: "star_jediregular";
   --font-size-med: calc(50vh / 20);
+  --binary-font: "Share Tech Mono", monospace;
+  // --binary-font: "Press Start 2P", system-ui;
 }
 
 @media (orientation: portrait) {
@@ -26,7 +38,13 @@ h4,
 h5 {
   margin: 1rem 0;
 }
+h6 {
+  font-size: small;
+}
 
+p {
+  margin: 0;
+}
 em {
   color: white;
   font-style: normal;

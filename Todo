@@ -2,38 +2,35 @@
 
 ## General
 
-- fix eye rotation
-- add skip option
-- add second piece of music or loop music to level 1.0
-- add level 2.0!
-- maybe remove spaces?
-- remove decoded keys on restart
-- add scoring
-- Add tooltip that shows where the battery is
-- Add help messages
-- make R2D2 disappear behind the sand dune and occasionally pop up
-- Add ending
+// TODO: If first letter is not part of current char set, switch to that char set
+// then switch back
+
+- \*MAJOR TODO - when beating the game, any player can play multi player - check usememo game history options
+
+- when decoding the custom word, c3po should say it. i.e. something like... "Buttface." That sounds terribly important. or "Skeleton." I'm glad we decoded that. or "Hippo!" Goodness gracious me.
+- display bits is flashing after all bits appear
+- r2d2 speaking red indicator not flashing
+- mobile speech bubble cut off by settings / sond
+- skip intro button showed for some reason after beating the game
+- you need to update the history use memos after beating the game / changing player
+- if character is on right side of the stage, their speech bubble should position to the left of the anchor
+- c3po shouldn't talk so much during game. Only when his battery shifts.
+- create special scroll container with control pad access for binary code (when it expands beyond the screen)
+- add word cards on level up and a card collector view along with dictionary
+- add message asking to add to homescreen
 - You should be able to drag the control screen to hide it
-- add better binary animation
-- increase volume for jawa theme song
 
-# Performances
+# Performance
 
-- Load all assets before starting c3po game
-- load all assets before click start
+- See if you can uncouple useSpeak from the SpeechBubble context so that c3po and r2d2 are not both re-rendering when speaking
 
 ## Hints
 
-- Add hint when battery is low
-- Add hint to try capital letters
-- Add hint to try lowercase letters
-
 ## Features
 
-- Hint option shows up in game controller somehow
+- When clicking C3po he puts his hands in the air and fritzes and says various phrases,
+  like "how rude," "I don't like you either"
 - Allow C3PO to use some of his battery to decode some letters
-- Add menu option to add your own secret message
-- Allow arrow key navigation so a controller can navigate menus, press buttons etc
 
 ## Levels
 

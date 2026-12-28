@@ -2,7 +2,7 @@ import { useContext, useEffect, useMemo } from "react";
 import { GameSaveContext } from "../Context/context";
 import SaveFile from "../SaveFile";
 import SaveManager from "../SaveManager";
-import { SAVE_ACTIONS } from "../Context/Reducer";
+import { SAVE_ACTIONS } from "../Context/_Reducer";
 export const STORAGE_ITEM = "yasgames-star-wars";
 
 import * as types from "../types";
@@ -16,8 +16,7 @@ export default function useSave() {
   /**
    * @type {[Object,Function,types.saveManagerRef]}
    */
-  const [state, dispatch, saveManagerRef] = useContext(GameSaveContext);
-  const { saveFiles } = state;
+  const [saveManagerRef] = useContext(GameSaveContext);
 
   /**
    *
@@ -27,17 +26,16 @@ export default function useSave() {
     localStorage.setItem(STORAGE_ITEM, JSON.stringify(saveFiles));
   };
 
-  const save = () => {
+  const saveToStorage = () => {
     const { current: saveManager } = saveManagerRef;
     const newSaveFiles = [...saveManager.getSaveFiles()];
-    // update view
-    dispatch({
-      type: SAVE_ACTIONS.setSaveFiles,
-      payload: newSaveFiles,
-    });
+
     // update local storage
     saveToLocalStorage(newSaveFiles);
+    // update db (TODO)
   };
+
+  const subscribe = (listener) => saveManagerRef.current.subscribe(listener);
 
   /**
    * Save Player
@@ -49,7 +47,7 @@ export default function useSave() {
   const savePlayer = (player, overwrite = true) => {
     const { current: saveManager } = saveManagerRef;
     saveManager.save(new SaveFile(player), overwrite);
-    save();
+    saveToStorage();
   };
 
   /**
@@ -61,30 +59,17 @@ export default function useSave() {
     return savePlayer(player, false);
   };
 
-  /**
-   * @param {SaveFile} saveFile
-   */
-  const removeSaveFile = (saveFile) => {
-    saveManagerRef.current.removeSaveFile(saveFile);
-    save();
-  };
-
-  const hasSaves = useMemo(
-    () => Object.keys(saveFiles)?.length > 0,
-    [saveFiles],
-  );
-
   const findSaveFileForPlayerWithName = (name) => {
     const { current: saveManager } = saveManagerRef;
     return saveManager.findSaveDataForPlayer(new Player(name));
   };
 
   return {
+    subscribe,
     savePlayer,
     createPlayer,
-    saveFiles,
-    hasSaves,
-    removeSaveFile,
     findSaveFileForPlayerWithName,
+    saveManagerRef,
+    saveToStorage,
   };
 }

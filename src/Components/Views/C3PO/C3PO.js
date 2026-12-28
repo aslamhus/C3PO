@@ -2,130 +2,225 @@ import React, { useState, useRef, useEffect } from "react";
 import c3po from "@images/C-3P0.png";
 import SpeechBubble from "../../SpeechBubble/SpeechBubble";
 import Body from "./Body/Body";
-import C3POAnimate from "./C3POAnimate";
-import TatooineFromSpace from "../TatooineFromSpace";
-import { useC3PO } from "./useC3PO";
+import { C3PO_VIEW_SCREENS, useC3PO } from "./hooks/useC3PO";
 import { useGameStage } from "../../GameStage/hooks/useGameStage";
-import { main } from "./game/main";
 import TatooineBackground from "./TatooineBackground/TatooineBackground";
 import useGamePlayer from "../../GamePlayer/hooks/useGamePlayer";
-import ScreenModal from "../../UI/Modals/ScreenModal/ScreenModal";
-import GameButton from "../../UI/Buttons/GameButton";
 import { useTipModal } from "../../UI/Modals/TipModal/useTipModal";
+import useSave from "../../GameSave/hooks/useSave";
+import ViewScreenPortal from "../../GameControl/ViewScreen/ViewScreenPortal";
+import HudFooterPortal from "../../UI/HUD/Components/HudFooterPortal";
+import PowerUpContainer from "./Components/PowerUps/PowerUpContainer";
+import useC3POPowerUps from "./hooks/useC3POPowerUps";
+import GameOverModal from "./Components/GameOverModal/GameOverModal";
+import GameButton from "../../UI/Buttons/GameButton";
+import R2D2 from "./R2D2/R2D2";
+import useR2D2 from "./R2D2/hooks/useR2D2";
+import outro from "./game/outro";
+import { intro } from "./game/intro";
 import "./c3po.css";
 
-const C3PO = React.forwardRef(({ isMobile }, ref) => {
+const C3PO = ({ isMobile }) => {
   const stage = useGameStage();
+  const viewScreenPortalRef = useRef();
+  const tatooineBgRef = useRef(0);
   // get state, actions, game control, and sound control from useC3PO hook
   const {
+    ref,
+    getBody,
+
+    getAnimator,
     state,
     actions,
     control,
     sound,
     bodyClassNames,
     energyLevelClassName,
-  } = useC3PO({ stage });
+    currentViewScreen,
+    views,
+    binaryLesson,
+  } = useC3PO({
+    stage,
+    isMobile,
+  });
+
   const { player } = useGamePlayer();
+
   const {
     loaded,
-    message,
     c3poState,
     showSpeechBubbleAnimationDuration,
-    guessChar,
-    showBinary,
     showTapToContinue,
     energy,
-    isSpeaking,
-    isTypingComplete,
+    isC3POSpeaking,
     gameOver,
+    introFinished,
+    outroStarted,
   } = state;
-  const { showTip, hideTip } = useTipModal();
+  const tip = useTipModal();
   // handle game start by passing game state, actions, game control, and sound control to main game loop
+  const { savePlayer } = useSave();
+
+  const R2 = useR2D2({
+    isMobile,
+    getGameStage: stage.getGameStage,
+    cueSoundFx: sound.cueSoundFx,
+  });
+
   const startC3POGame = () =>
-    main({ state, actions, control, sound, stage, player, showTip, hideTip });
-  const [showTatooineFromSpace, setShowTatooineFromSpace] = useState(false);
-  const [showTatooineDesert, setShowTatooineDesert] = useState(false);
-  const [speechBubbleAnchor, setSpeechBubbleAnchor] = useState(null);
-  const c3poRef = useRef();
-  const c3poAnimateRef = useRef();
-  const tatooineSpaceRef = useRef();
-  /**
-   * Get c3poRef, and dispatch loaded state
-   *
-   * @param {HTMLElement} el - the C3PO element
-   */
-  const getC3PORef = (el) => {
-    if (loaded || !el) {
-      return;
-    }
-    c3poRef.current = el;
-    c3poAnimateRef.current = new C3POAnimate(
-      c3poRef,
-      stage.getGameStage(),
-      isMobile,
-    );
-    actions.loadC3PO({
-      c3poRef,
-      c3poAnimateRef,
+    intro({
+      state,
+      actions,
+      control,
+      sound,
+      stage,
+      player,
+      tip,
+      savePlayer,
+      binaryLesson,
+      getAnimator,
+      R2,
     });
+
+  const endC3OGame = () => {
+    outro({ state, actions, control, sound, player, getAnimator, R2 });
   };
+  // const [showTatooineFromSpace, setShowTatooineFromSpace] = useState(false);
+  // const [showTatooineDesert, setShowTatooineDesert] = useState(false);
+  // const tatooineSpaceRef = useRef();
+
+  const { consumePowerUps, hintDisabled } = useC3POPowerUps({
+    getAnimator,
+    speak: actions.speak,
+    isSpeaking: isC3POSpeaking,
+    message: state.message,
+    player,
+  });
+
   useEffect(() => {
     if (loaded) {
-      setSpeechBubbleAnchor(c3poRef.current.querySelector(".head"));
       startC3POGame();
+      // endC3OGame();
     }
   }, [loaded]);
+
+  useEffect(() => {
+    if (outroStarted) {
+      endC3OGame();
+    }
+  }, [outroStarted]);
   return (
     <>
-      {showTatooineDesert && <TatooineFromSpace ref={tatooineSpaceRef} />}
-      {!showTatooineDesert && (
-        <div className="c3po-container">
-          <TatooineBackground className={energyLevelClassName}>
-            {/* R2D2 Sprite hiding in the background */}
-            {/* <R2D2 /> */}
-          </TatooineBackground>
-          {/* C3PO sprite */}
-          <img src={c3po} className="c3po-reference"></img>
-          <SpeechBubble
-            anchor={speechBubbleAnchor}
-            offset={{ x: 0, y: isMobile ? -50 : -100 }}
-            showAnimationDuration={showSpeechBubbleAnimationDuration}
-            enableTapToContinue={showTapToContinue}
+      {/* {showTatooineDesert && <TatooineFromSpace ref={tatooineSpaceRef} />} */}
+      {/* {!showTatooineDesert && ( */}
+      <div className="c3po-container">
+        <TatooineBackground className={energyLevelClassName}>
+          {/* Characters go inside this container.
+           Changing z-index allows them to move between layers */}
+          <R2D2
+            size={R2.size}
+            ref={R2.ref}
+            portal={R2.portal}
+            isBeeping={R2.isBeeping}
           />
           <Body
-            className={`${bodyClassNames} ${energyLevelClassName}`}
-            ref={getC3PORef}
+            energy={energy}
+            className={energyLevelClassName}
+            ref={ref}
             style={{ opacity: c3poState != "hidden" ? 1 : 0 }}
-            isSpeaking={isSpeaking}
+            isSpeaking={isC3POSpeaking}
           ></Body>
-        </div>
-      )}
+        </TatooineBackground>
+        {/* C3PO sprite */}
+        <img src={c3po} className="c3po-reference"></img>
+        <SpeechBubble
+          showAnimationDuration={showSpeechBubbleAnimationDuration}
+          enableTapToContinue={showTapToContinue}
+        />
+      </div>
+      {/* )} */}
       {gameOver && (
-        <ScreenModal
-          className="screen-modal-game-over"
+        <GameOverModal
           show={gameOver}
-          closeOnOverlayClick={false}
-        >
-          <ScreenModal.Header>
-            <h1> Game Over</h1>
-          </ScreenModal.Header>
-          <ScreenModal.Body>
-            <div style={{ textAlign: "center" }}>
-              <h3>Play again?</h3>
-              <div style={{ display: "flex", justifyContent: "center" }}>
-                <GameButton onClick={() => control.endGame()}>No</GameButton>
-                <GameButton
-                  onClick={() => actions.handleRestartGame()}
-                  autoFocus={true}
-                >
-                  Yes
-                </GameButton>
-              </div>
-            </div>
-          </ScreenModal.Body>
-        </ScreenModal>
+          onEndGame={() => control.endGame()}
+          onReplay={() => actions.handleRestartGame()}
+        />
       )}
+      <HudFooterPortal active={true}>
+        {introFinished && !outroStarted && (
+          <PowerUpContainer
+            onConsumeAny={consumePowerUps}
+            disabled={
+              isC3POSpeaking ||
+              currentViewScreen == C3PO_VIEW_SCREENS.LEVEL_UP ||
+              gameOver
+            }
+          >
+            {/* <HealPowerUp onUse={consumeHealPowerUp} /> */}
+          </PowerUpContainer>
+        )}
+      </HudFooterPortal>
+      <ViewScreenPortal
+        ref={viewScreenPortalRef}
+        title={currentViewScreen}
+        active={
+          currentViewScreen == C3PO_VIEW_SCREENS.BINARY ||
+          currentViewScreen == C3PO_VIEW_SCREENS.DICT ||
+          currentViewScreen == C3PO_VIEW_SCREENS.LEVEL_UP ||
+          currentViewScreen == C3PO_VIEW_SCREENS.LESSON
+        }
+      >
+        {views.LessonView}
+        {views.BinaryMessageView}
+        {views.DictionaryView}
+        {views.LevelUpView}
+      </ViewScreenPortal>
     </>
   );
-});
+};
+
+const TestButtons = ({ showBinary, control, binaryLesson }) => {
+  return (
+    <div
+      style={{
+        position: "absolute",
+        bottom: "0",
+        display: "flex",
+        zIndex: 9999999,
+      }}
+    >
+      <GameButton
+        size="sm"
+        onClick={(event) => {
+          event.preventDefault();
+          event.stopPropagation();
+          actions.showBinary();
+        }}
+      >
+        Show binary
+      </GameButton>{" "}
+      <GameButton
+        size="sm"
+        onClick={(event) => {
+          event.preventDefault();
+          event.stopPropagation();
+          control.toggleKeypad(!control.state.showKeypad);
+        }}
+      >
+        Show keypad
+      </GameButton>
+      <GameButton
+        size="sm"
+        onClick={(event) => {
+          event.preventDefault();
+          event.stopPropagation();
+          binaryLesson.show();
+        }}
+      >
+        Show Lesson
+      </GameButton>
+    </div>
+  );
+};
+
 export default C3PO;

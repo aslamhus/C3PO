@@ -1,4 +1,7 @@
 import Options from "../GameOptions/Options";
+import Game from "./Game";
+import BinaryDecoder from "./games/BinaryDecoder";
+import History from "./History";
 import Score from "./Score";
 
 class Player {
@@ -8,34 +11,55 @@ class Player {
   /** @type {Options}  */
   options;
 
-  /** @type {Score}  */
-  score;
+  /** @type {History}  */
+  history;
 
   /**
    * @param {string} name
    * @param {Options} options
-   * @param {Score} score
+   * @param {History} history
+   * @param {Function} onSave - the save function (dependency inject save method)
    */
-  constructor(name, options, score) {
+  constructor(name, options, history, onSave) {
     this.name = name.toUpperCase();
     this.options = options ?? new Options();
-    this.score = score ?? new Score();
+    this.history = history ?? new History();
+    this.onSave = onSave;
+  }
+
+  /**
+   * @param {Function} callback
+   */
+  setSaveCallback(callback) {
+    this.onSave = callback;
+  }
+  save() {
+    if (this.onSave instanceof Function) {
+      return this.onSave(this);
+    } else {
+      throw new Error("Player save function not defined");
+    }
   }
 
   getName() {
     return this.name;
   }
 
-  getScore() {
-    return this.score;
-  }
-
   getOptions() {
     return this.options;
   }
 
-  getLevel() {
-    return parseFloat(this.score.level ?? 1.0);
+  /**
+   * @overload
+   * @param {BinaryDecoder} game
+   * @returns {BinaryDecoder}
+   *
+   *
+   * @param {Game} game
+   * @returns {Game}
+   */
+  getHistory(game) {
+    return this.history.getGame(game);
   }
 
   /**
@@ -50,8 +74,8 @@ class Player {
    * @returns {Player}
    */
   static fromObject(player) {
-    const { name, options, score } = player || {};
-    return new Player(name, new Options(options), new Score(score));
+    const { name, options, history } = player || {};
+    return new Player(name, new Options(options), History.fromObject(history));
   }
 }
 

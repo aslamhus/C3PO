@@ -5,7 +5,7 @@ import * as types from "../types";
  * @param {types.BodyParts} bodyParts
  * @returns
  */
-export const createCollapseTimeline = (bodyParts, playSound) => {
+export const createCollapseTimeline = (bodyParts, playSound, options = {}) => {
   const {
     body: { body },
     head: { head, leftEye, leftEyeBall, rightEye, rightEyeBall },
@@ -14,11 +14,11 @@ export const createCollapseTimeline = (bodyParts, playSound) => {
     leftShoulder,
     rightShoulder,
   } = bodyParts;
-  const tl = gsap.timeline();
+  const tl = gsap.timeline(options);
   tl.set(head, { transformOrigin: "50% 100%" });
   tl.to(head, {
     rotate: "5deg",
-    y: "1px",
+    y: "1%",
     duration: 0.2,
     ease: "bounce.out",
   });
@@ -76,31 +76,41 @@ const hipsBend = (bodyParts) => {
   tl.to(bodyParts.hips.rightLeg, { rotate: "-2deg", duration: 0.4 }, 0);
   tl.to(
     bodyParts.torso.torso,
-    { x: 5, y: 20, rotate: "7deg", duration: 0.2 },
+    { x: "3.1%", y: "9.57%", rotate: "7deg", duration: 0.2 },
     0.1,
   );
-  tl.to(bodyParts.hips.hips, { y: "2px", rotate: "5deg", duration: 0.2 }, 0.1);
-  console.log("collapse", bodyParts);
-  // tl.to(
-  //   bodyParts.head.head,
-  //   { y: "8px", x: "5px", rotate: "2deg", duration: 0.2 },
-  //   0.1,
-  // );
+  tl.to(bodyParts.hips.hips, { y: "1.5%", rotate: "5deg", duration: 0.2 }, 0.1);
+
   return tl;
 };
 
+/**
+ *
+ * @param {types.BodyParts} bodyParts
+ * @returns
+ */
 const armsFall = (bodyParts) => {
   const { leftShoulder, rightShoulder } = bodyParts;
+
   const tl = gsap.timeline();
-  tl.to(leftShoulder.joint, { scaleY: "-1", duration: 0.5 }, 0);
+  tl.to(
+    leftShoulder.joint,
+    { scaleY: "-1", duration: 0.5, rotate: "-10deg" },
+    0,
+  );
   tl.to(
     rightShoulder.joint,
     { scaleY: "-1", rotate: "15deg", duration: 0.5 },
     0,
   );
+  // tl.to(
+  //   rightShoulder,
+  //   { rotate: "-20deg", x: "1.46%", y: "-20%", duration: 0.5 },
+  //   0,
+  // );
   tl.to(
-    rightShoulder.mainArm,
-    { rotate: "-20deg", x: 1, y: -10, duration: 0.5 },
+    rightShoulder.arm,
+    { rotate: "-15deg", x: "0", y: "0", duration: 0.5 },
     0,
   );
 

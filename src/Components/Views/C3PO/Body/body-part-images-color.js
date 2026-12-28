@@ -1,9 +1,9 @@
 // import
 import head from "@images/c-3po/color/head.png";
 import leftEye from "@images/c-3po/color/left-eye.png";
-// import leftEyeBall from "@images/c-3po/color/left-eyeball.png";
+import leftEyeBall from "@images/c-3po/color/left-eyeball.png";
 import rightEye from "@images/c-3po/color/right-eye.png";
-// import rightEyeBall from "@images/c-3po/color/right-eyeball.png";
+import rightEyeBall from "@images/c-3po/color/right-eyeball.png";
 import torso from "@images/c-3po/color/torso.png";
 import leftShoulderJoint from "@images/c-3po/color/left-shoulder-joint.png";
 import leftMainArm from "@images/c-3po/color/left-main-arm.png";

@@ -1,17 +1,21 @@
-import React, { useEffect } from 'react';
-import tapGif from '@images/tap.gif';
-import './tap-to-continue.css';
+import React, { useEffect } from "react";
+import tapGif from "@images/tap.gif";
+import "./tap-to-continue.scss";
 
-const TapToContinue = () => {
+const TapToContinue = ({ focusContext }) => {
   useEffect(() => {
-    document.body.style.cursor = 'pointer';
+    document.body.style.cursor = "pointer";
     return () => {
-      document.body.style.cursor = '';
+      document.body.style.cursor = "";
     };
   }, []);
 
   return (
-    <div className="tap-to-continue tap-gif-icon">
+    <div
+      data-focus={0}
+      data-focus-context={focusContext}
+      className="tap-to-continue tap-gif-icon"
+    >
       <img src={tapGif} />
     </div>
   );

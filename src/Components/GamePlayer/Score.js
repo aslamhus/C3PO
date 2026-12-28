@@ -1,11 +1,15 @@
 class Score {
   constructor(score) {
-    this.score = score ?? {
-      "Binary Decoder": {
-        level: 1.0,
-        score: 0,
-      },
-    };
+    this.points = score?.points ?? 0;
+    this.level = score?.level ?? 1;
+  }
+
+  setPoints(value) {
+    this.points = value;
+  }
+
+  setLevel(value) {
+    this.level = value;
   }
 }
 

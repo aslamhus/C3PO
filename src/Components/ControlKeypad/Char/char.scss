@@ -1,3 +1,4 @@
+@use "@styles/_vars";
 .control-keypad-char {
   font-family: var(--view-screen-font);
   position: relative;
@@ -9,12 +10,20 @@
   margin: 1%;
 
   padding: 0.25% 2%;
-  background-color: rgb(47, 86, 29);
-  border: 1px solid rgba(166, 224, 139, 0.52);
+  background-color: vars.$tertiary-300;
+  border: 1px solid vars.$tertiary-200;
   border-radius: 5px;
   -webkit-user-select: none;
   user-select: none;
   -moz-user-select: none;
+  font-size: 1.55cqw !important;
+  &.highlight {
+    animation: highlight-key 1s ease alternate infinite;
+  }
+}
+.control-keypad-char[data-char=" "] {
+  display: inline-block;
+  // flex-basis: 100%;
 }
 .control-keypad-char:hover .char {
   opacity: 1;
@@ -24,6 +33,7 @@
   position: relative;
   color: white;
   opacity: 0.8;
+  transition: all 0.3s linear;
 }
 
 .control-keypad-char .char::after {
@@ -44,4 +54,13 @@
 .control-keypad-char:disabled {
   pointer-events: none;
   opacity: 0.2;
+}
+
+@keyframes highlight-key {
+  from {
+    box-shadow: 0px 0px 0px 0px transparent;
+  }
+  to {
+    box-shadow: 0px 0px 5px 2px var(--highlight-yellow);
+  }
 }

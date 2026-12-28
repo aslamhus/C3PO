@@ -16,7 +16,10 @@ button {
   color: vars.$button-color;
   border-radius: 20px;
 }
-button:focus {
+
+button:focus,
+button:focus-visible,
+button:focus-within {
   outline: 2px solid vars.$highlight-yellow !important;
   color: vars.$highlight-yellow;
 }
@@ -37,10 +40,10 @@ button.active {
 button:disabled {
   background-color: color.adjust(
     vars.$button-background-color,
-    $saturation: -100%
+    $saturation: -50%
   );
-  border-color: color.adjust(vars.$button-border-color, $saturation: -100%);
-  color: color.adjust(vars.$button-color, $saturation: -100%);
+  border-color: color.adjust(vars.$button-border-color, $saturation: -50%);
+  color: color.adjust(vars.$button-color, $saturation: -50%);
   pointer-events: none;
   opacity: 0.8;
 }
@@ -106,7 +109,7 @@ button:active {
 
 @media only screen and (min-width: 768px) {
   .game-button {
-    font-size: 1em;
+    font-size: 1rem;
   }
   .game-button-xs {
     font-size: 0.7rem;

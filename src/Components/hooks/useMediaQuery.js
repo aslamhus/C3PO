@@ -7,14 +7,12 @@ export default function useMediaQuery(query) {
    * @param {MediaQueryListEvent} event
    */
   const handleMatch = (event) => {
-    console.log("change!", "landscape?", event.matches);
     setMatches(event.matches);
   };
 
   useEffect(() => {
     const mql = window.matchMedia(query);
     mql.addEventListener("change", handleMatch);
-    console.log("attach listener", query);
     return () => {
       mql.removeEventListener(handleMatch);
     };

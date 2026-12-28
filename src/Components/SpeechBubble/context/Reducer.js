@@ -16,6 +16,7 @@ export const initialState = {
   onBeforeShowSpeechBubble: null,
   onShowSpeechBubble: null,
   isSpeaking: false,
+  currentSpeaker: null,
 };
 
 export const actions = {
@@ -28,6 +29,8 @@ export const actions = {
   setArrowPosition: "setArrowPosition",
   setPositions: "setPositions",
   setIsSpeaking: "setIsSpeaking",
+  setCurrentSpeaker: "setCurrentSpeaker",
+  setOffset: "setOffset",
 };
 
 export const reducer = (state = initialState, action) => {
@@ -51,6 +54,12 @@ export const reducer = (state = initialState, action) => {
       return {
         ...state,
         isSpeaking: action.payload,
+      };
+
+    case actions.setCurrentSpeaker:
+      return {
+        ...state,
+        currentSpeaker: action.payload,
       };
 
     case actions.showTapToContinue:
@@ -87,6 +96,12 @@ export const reducer = (state = initialState, action) => {
       return {
         ...state,
         positions: action.payload,
+      };
+
+    case actions.setOffset:
+      return {
+        ...state,
+        offset: action.payload,
       };
 
     default:

@@ -2,6 +2,7 @@ export const TIP_ACTIONS = {
   show: "show",
   hide: "hide",
   setHasTimedOut: "setHasTimedOut",
+  setFocusContext: "setFocusContext",
 };
 
 export const initialState = {
@@ -9,6 +10,7 @@ export const initialState = {
   content: null,
   style: null,
   hasTimedOUt: false,
+  focusContext: "",
 };
 
 export const reducer = (state, action) => {
@@ -34,6 +36,12 @@ export const reducer = (state, action) => {
       return {
         ...state,
         hasTimedOut: action.payload,
+      };
+
+    case "setFocusContext":
+      return {
+        ...state,
+        focusContext: action.payload,
       };
   }
 };

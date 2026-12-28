@@ -7,9 +7,11 @@ class SoundFXTrack extends Track {
    * @param {*} gain - the gain value
    * @param {*} nodeDestination - the node connection destination (i.e. audioContext.destination or another node, like master gain)
    */
-  constructor(src, ctx, gain, nodeDestination) {
-    super(src, ctx, gain, nodeDestination);
+  constructor(src, ctx, gain, nodeDestination, options) {
+    super(src, ctx, gain, nodeDestination, options);
     this.audioBuffer = null;
+
+    this.source = null;
   }
 
   /**
@@ -47,14 +49,28 @@ class SoundFXTrack extends Track {
     this.loaded = true;
   }
 
+  stop() {
+    this.loop = false;
+    if (this.source instanceof AudioBufferSourceNode) {
+      this.source.stop();
+    }
+  }
+
   async play() {
     if (!this.loaded) {
-      throw new Error(
-        "Cannot play sound track, audio buffer must be loaded first",
-      );
+      await this.load();
     }
-    const source = this.createAudioBufferSourceNode();
-    return source.start();
+    return new Promise((resolve) => {
+      this.source = this.createAudioBufferSourceNode();
+      this.source.onended = () => {
+        if (this.loop) {
+          this.play();
+        } else {
+          resolve();
+        }
+      };
+      this.source.start();
+    });
   }
 }
 

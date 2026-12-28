@@ -1,10 +1,13 @@
-import React from "react";
+import React, { useRef } from "react";
 import { TipContext } from "./context/context";
 import { TIP_ACTIONS } from "./Reducer";
+import useControlPad from "../../../ControlPad/hooks/useControlPad";
+import FocusAttributeManager from "../../../ControlPad/FocusAttributeManager";
 
 export const useTipModal = () => {
   const [state, dispatch] = React.useContext(TipContext);
 
+  const tipRef = useRef();
   /**
    *Show tip
    * @param {React.Component} component - optional component to set as content
@@ -23,9 +26,16 @@ export const useTipModal = () => {
     }
   };
 
+  const setTipFocusContext = (value) =>
+    dispatch({ type: TIP_ACTIONS.setFocusContext, payload: value });
+
+  const getTipFocusContext = () => state.focusContext;
+
   return {
     state,
     showTip,
     hideTip,
+    getTipFocusContext,
+    setTipFocusContext,
   };
 };

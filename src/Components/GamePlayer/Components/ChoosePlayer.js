@@ -14,6 +14,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import classNames from "classnames";
 import FocusListManager from "../../ControlPad/FocusListManager";
 import FocusAttributeManager from "../../ControlPad/FocusAttributeManager";
+import BinaryDecoder from "../games/BinaryDecoder";
 
 export default function ChoosePlayer({
   saveFiles,
@@ -114,7 +115,10 @@ const SaveFileListItem = ({
           >
             <strong style={{ flexGrow: 1 }}>{name}</strong>
             <div style={{ flexBasis: "30%", fontSize: "smaller" }}>
-              Level {saveFile.player.getLevel().toFixed(1)}
+              Level{" "}
+              {(
+                saveFile.player.getHistory(BinaryDecoder)?.getLevel() ?? 1
+              ).toFixed(1)}
             </div>
             <div>
               <DropdownMenu
@@ -164,7 +168,6 @@ const DropdownMenu = ({
         currentFocusRef.current.click();
       },
       cancel() {
-        console.log("cancel dropdown");
         setShowDropdown(false);
       },
     },
@@ -233,13 +236,13 @@ const DropdownMenu = ({
           >
             Delete
           </Dropdown.Item>
-          <Dropdown.Item
+          {/* <Dropdown.Item
             data-focus={1}
             data-focus-context={getFocusContext()}
             onClick={handleSeeHistory}
           >
             See History
-          </Dropdown.Item>
+          </Dropdown.Item> */}
         </Dropdown.Menu>
       </Dropdown>
     </>

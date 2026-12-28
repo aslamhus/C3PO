@@ -1,4 +1,5 @@
 import { speed } from "../config";
+import { v4 as uuidv4 } from "uuid";
 
 export const wait = (duration) => {
   return new Promise((resolve) => {
@@ -20,23 +21,33 @@ export const createSkippable = (options = { once: true }) => {
   // wrap the event listener in a promise so we can get it
   // into scope of the skip method and race it against the action
   const aborted = new Promise((_, reject) => {
-    signal.addEventListener("abort", () => reject(signal.reason), {
-      once: true,
-    });
+    signal.addEventListener(
+      "abort",
+      () => {
+        reject(signal.reason);
+      },
+      {
+        once: true,
+      },
+    );
   });
   aborted.catch(() => {}); // no unhandled-rejection warning if never awaited
 
-  const skip = async (action) => {
+  const skippable = async (action) => {
     signal.throwIfAborted();
     const res = await Promise.race([action, aborted]);
     signal.throwIfAborted();
     return res;
   };
 
-  skip.skip = () => abortController.abort();
-  skip.signal = signal;
-  return skip;
+  skippable.skip = () => {
+    abortController.abort();
+  };
+  skippable.signal = signal;
+  return skippable;
 };
+
+export const getUniqid = () => uuidv4();
 
 // export const skipRunner = async (func, { signal }) => {
 //   return new Promise((resolve, reject) => {

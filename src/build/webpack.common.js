@@ -1,19 +1,56 @@
 import path from "path";
 import * as url from "url";
-
 import HtmlWebpackPlugin from "html-webpack-plugin";
 const __dirname = url.fileURLToPath(new URL(".", import.meta.url));
+import webpack from "webpack";
+import fs from "fs";
 
+const getFiles = (targetDir, resultPath) => {
+  // Returns relative paths for all files and folders inside `targetDir`
+  const allItems = fs.readdirSync(targetDir, { recursive: true });
+  // Filter directories and DS_Store files
+  const allFiles = allItems
+    .filter(
+      (item) =>
+        fs.statSync(path.join(targetDir, item)).isFile() &&
+        !String(item).includes(".DS_Store"),
+    )
+    .map((item) => [resultPath, item].join(""));
+  console.log("all files", allFiles);
+  return allFiles;
+};
 export default {
+  dotenv: true,
   name: "c3po",
-  entry: "./src/index.js",
+  entry: {
+    main: {
+      import: "./src/index.js",
+      filename: "./main.js",
+      // filename: "./[hash].[name].js",
+    },
+    "service-worker": "./src/service-worker.js",
+  },
   output: {
     path: path.resolve(__dirname, "../../dist"),
+
+    copy: [
+      { from: ["./backend"], to: "./" },
+      { from: ["./src/.htaccess"], to: "./" },
+      { from: ["./src/manifest.json", "./src/star-wars.ico"], to: "./" },
+    ],
   },
   plugins: [
     new HtmlWebpackPlugin({
+      favicon: "./src/star-wars.ico",
       filename: "index.html",
       template: "./src/index.html",
+      chunks: ["main"],
+    }),
+    new webpack.DefinePlugin({
+      BINARY_DECODER_CACHE_FILES: JSON.stringify([
+        ...getFiles(path.resolve(__dirname, "../../images/"), "./images/"),
+        ...getFiles(path.resolve(__dirname, "../../fonts/"), "./fonts/"),
+      ]),
     }),
   ],
   module: {
@@ -36,7 +73,17 @@ export default {
           //   plugins: [['@babel/plugin-transform-runtime', { regenerator: true }]],
         },
       },
-
+      {
+        test: /\.svg$/,
+        use: [
+          {
+            loader: "@svgr/webpack",
+            options: {
+              dimensions: false,
+            },
+          },
+        ],
+      },
       {
         test: /\.(scss|css)$/,
         use: [
@@ -63,6 +110,13 @@ export default {
         ],
       },
       {
+        test: /\.(woff|woff2|eot|ttf|otf)$/i,
+        type: "asset/resource",
+        generator: {
+          filename: "[path][name][ext]", // Outputs to dist/fonts/
+        },
+      },
+      {
         test: /\.(png|jpe?g|gif|mp3)/,
         loader: "file-loader",
         options: {
@@ -73,7 +127,6 @@ export default {
   },
   resolve: {
     alias: {
-      // '@': path.resolve(__dirname, './src'),
       "@images": path.resolve(__dirname, "../../images/"),
       "@sounds": path.resolve(__dirname, "../../sounds/"),
       "@styles": path.resolve(__dirname, "../styles/"),

@@ -1,3 +1,4 @@
+import { getUniqid } from "../../utils/global-game-actions";
 import Player from "../GamePlayer/Player";
 import SaveFile from "./SaveFile";
 import * as types from "./types";
@@ -5,6 +6,8 @@ import { sortSaveFiles } from "./utils";
 
 class SaveManager {
   /** @type {types.SaveFiles} saveFiles */
+  saveFiles;
+
   /**
    * @param {types.SaveFiles|undefined} saveFiles
    */
@@ -14,7 +17,32 @@ class SaveManager {
         "Invalid save file. Expected object but found " + typeof saveFiles,
       );
     }
+    this.id = getUniqid();
     this.saveFiles = saveFiles ?? [];
+    this.listeners = [];
+    // Use proxy so that we can subscribe to save files changes
+    const proxy = new Proxy(this, {
+      set: function (obj, prop, value) {
+        obj[prop] = value;
+        if (prop === "saveFiles") {
+          obj.publish();
+        }
+        return true;
+      },
+    });
+    return proxy;
+  }
+
+  subscribe(listener) {
+    this.listeners.push(listener);
+    return () => {
+      this.listeners = this.listeners.filter((l) => l != listener);
+    };
+  }
+
+  publish() {
+    if (!this.listeners.length) return;
+    this.listeners.forEach((l) => l(this.saveFiles));
   }
 
   /**
@@ -50,7 +78,10 @@ class SaveManager {
   removeSaveFile(saveFile) {
     let index = this.findSaveDataIndexForPlayer(saveFile.player);
     if (index > -1) {
-      this.saveFiles.splice(index, 1);
+      const newSaveFiles = [...this.saveFiles];
+      newSaveFiles.splice(index, 1);
+      console.log("remove save file", this.saveFiles);
+      this.saveFiles = newSaveFiles;
     }
   }
 
@@ -87,7 +118,6 @@ class SaveManager {
    */
   static fromObject(saveFiles) {
     // parse save files into SaveFile
-
     const data = [];
     if (saveFiles && Array.isArray(saveFiles)) {
       saveFiles.forEach((saveFile) => {

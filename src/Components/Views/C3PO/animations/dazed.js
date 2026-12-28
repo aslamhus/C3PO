@@ -15,13 +15,13 @@ export const createDazedTimeline = (bodyParts) => {
     },
   });
   eyeroll.set(leftEyeBall, {
-    x: "3px",
-    y: "-0,.5px",
+    x: "30%",
+    y: "-2.5%",
     transformOrigin: "30% 50%",
   });
   eyeroll.set(rightEyeBall, {
-    x: "2px",
-    y: "-0.5px",
+    x: "28%",
+    y: "-2.5%",
     transformOrigin: "30% 50%",
   });
   eyeroll.to(leftEyeBall, { rotate: "360deg", duration: 1 }, 0);
@@ -32,6 +32,12 @@ export const createDazedTimeline = (bodyParts) => {
   headShake.to(head, { rotate: "3deg", duration: 1 });
   headShake.to(head, { rotate: "-3deg", duration: 1 });
   tl.add(headShake, 0);
+  const onComplete = () => {
+    gsap.set(leftEyeBall, { x: 0, y: 0, rotate: 0 });
+    gsap.set(rightEyeBall, { x: 0, y: 0, rotate: 0 });
+  };
+  tl.eventCallback("onComplete", onComplete);
+  tl.eventCallback("onInterrupt", onComplete);
   tl.play();
   return tl;
 };

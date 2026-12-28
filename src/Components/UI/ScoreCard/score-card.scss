@@ -1,5 +1,115 @@
 @use "@styles/_vars.scss";
 
 .score-card {
+  position: relative;
   color: vars.$primary-100;
+  & > div {
+    // background: red;
+    width: 100%;
+    padding: 0.5rem;
+    display: flex;
+    justify-content: space-evenly;
+    align-items: space-between;
+    height: 100%;
+    text-align: center;
+  }
+  .score-column {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 0;
+  }
+  h6 {
+    font-size: 1.15cqi;
+    font-weight: 100;
+    text-transform: uppercase;
+    margin: 0;
+  }
+  p {
+    font-size: 1.5cqi;
+    font-weight: bold;
+  }
+}
+
+.trend-down {
+  --color: #{vars.$danger-200};
+  animation: flash 0.5s ease-out;
+}
+.trend-up {
+  --color: #{vars.$highlight-yellow};
+  animation: expand 0.5s ease-out;
+}
+.negative-points {
+  color: vars.$danger-200;
+}
+.trend-down,
+.trend-up {
+}
+
+.level.level-up {
+  --color: #{vars.$highlight-yellow};
+  animation: expand 0.5s ease-out;
+}
+
+.streak-score-announcement {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 999999;
+  font-size: 2.85cqw;
+  // background: white;
+  border-radius: 20px;
+  width: fit-content;
+  word-break: keep-all;
+}
+.score-text {
+  --c1: #{vars.$highlight-yellow};
+  --c2: #{vars.$tertiary-100};
+  --text-shadow: rgba(255, 255, 0, 0.502);
+  color: vars.$highlight-yellow;
+  text-shadow: 0 0 20px var(--text-shadow);
+  background: linear-gradient(180deg, var(--c1) 50%, var(--c2) 80%);
+  font-family: var(--star-wars-font);
+  -webkit-background-clip: text; /* Required for Safari and older browsers */
+  background-clip: text;
+  background-size: 1000%;
+  color: transparent;
+  animation: score-animation 3s linear infinite;
+}
+@keyframes score-animation {
+  from {
+    background-position: 0px 0px;
+  }
+  to {
+    background-position: 200px 100px;
+  }
+}
+
+@keyframes expand {
+  0% {
+    color: inherit;
+    scale: 1;
+  }
+  30% {
+    scale: 1.5;
+    color: var(--color);
+  }
+  100% {
+    color: var(--color);
+    scale: 1;
+  }
+}
+
+@keyframes flash {
+  0% {
+    color: inherit;
+  }
+  30% {
+    color: var(--color);
+  }
+  100% {
+    color: var(--color);
+  }
 }

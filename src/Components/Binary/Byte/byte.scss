@@ -1,0 +1,63 @@
+@use "@styles/_vars";
+
+.byte-scored {
+  position: absolute;
+  z-index: 99999;
+  color: vars.$highlight-yellow;
+  background: transparent;
+  //   background: vars.$primary-600 !important;
+  width: fit-content;
+  // Highlight spaces so we can see them move across the screen
+  &[data-binary-code="00100000"] {
+    background: vars.$primary-600 !important;
+  }
+}
+
+.byte {
+  /** byte color can override span bit **/
+  --c1: #{vars.$primary-400} !important;
+  --c2: #{vars.$primary-100} !important;
+  // --c1: #{vars.$tertiary-100};
+  // --c2: #{vars.$primary-400};
+  // background-image: linear-gradient(90deg, #ff0080, #7928ca);
+}
+// bit/byte keywords should be bold
+span.bit,
+span.byte {
+  font-weight: 800;
+}
+span.bit,
+span.byte,
+.byte-bits {
+  position: relative;
+  letter-spacing: -0.5px;
+  text-transform: uppercase;
+  --angle: 180deg;
+  font-family: var(--binary-font);
+  background: linear-gradient(var(--angle, 180deg), var(--c1) 10%, var(--c2));
+  -webkit-background-clip: text; /* Required for Safari and older browsers */
+  background-clip: text;
+  color: transparent;
+  display: inline-block; /* important for opacity rendering in chrome with background-clip: text */
+}
+span.bit,
+span.byte-bits {
+  --c1: #{vars.$primary-100};
+  --c2: #{vars.$primary-400};
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+span.byte {
+  --c1: #{vars.$tertiary-100} !important;
+  --c2: rgb(4, 85, 4) !important;
+}
+.byte {
+  position: relative;
+  isolation: isolate;
+  .animating-color-overlay {
+    /**Note: not used - we use gsap to animate --c1 variables **/
+  }
+  &:focus {
+    box-shadow: inset 0px 0px 5px 5px yellow;
+  }
+}

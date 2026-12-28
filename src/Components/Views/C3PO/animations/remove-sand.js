@@ -1,7 +1,7 @@
 import gsap from "gsap";
 import { createThinkTimeline } from "./think";
 
-export const createRemoveSandTimeline = (bodyParts, options, sandEffect) => {
+export const createRemoveSandTimeline = (bodyParts, options, sandAnimation) => {
   const { duration } = options;
   const {
     body: { body },
@@ -22,12 +22,12 @@ export const createRemoveSandTimeline = (bodyParts, options, sandEffect) => {
     repeat: -1,
 
     onStart: () => {
-      sandEffect.reset();
-      sandEffect.play();
+      sandAnimation.sandController.reset();
+      sandAnimation.sandController.play();
     },
     onRepeat() {
-      sandEffect.reset();
-      sandEffect.play();
+      sandAnimation.sandController.reset();
+      sandAnimation.sandController.play();
     },
   });
   const apoplexyTL = gsap.timeline({
@@ -40,7 +40,11 @@ export const createRemoveSandTimeline = (bodyParts, options, sandEffect) => {
     { rotate: "-10deg", duration: 0.5, yoyoEase: true },
     0,
   );
-  apoplexyTL.set(leftShoulder.arm, { rotate: "-15deg", x: "2px", y: "7px" }, 0);
+  apoplexyTL.set(
+    leftShoulder.arm,
+    { rotate: "-15deg", x: "0.8%", y: "4.1%" },
+    0,
+  );
   apoplexyTL.to(
     leftShoulder.forearm,
     { rotate: "-15deg", duration: 0.35, yoyoEase: true },
@@ -57,12 +61,12 @@ export const createRemoveSandTimeline = (bodyParts, options, sandEffect) => {
   headShake.to(head, { rotate: "1deg", duration: 0.25 });
   headShake.to(
     leftEyeBall,
-    { x: "3px", y: "0", duration: 0.1, yoyo: true },
+    { x: "30%", y: "0", duration: 0.1, yoyo: true },
     0.55,
   );
   headShake.to(
     rightEyeBall,
-    { x: "3px", y: "0", duration: 0.1, yoyo: true },
+    { x: "30%", y: "0", duration: 0.1, yoyo: true },
     0.55,
   );
   tl.add(headShake, 0.2);

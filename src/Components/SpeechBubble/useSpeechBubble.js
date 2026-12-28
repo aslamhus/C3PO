@@ -1,16 +1,16 @@
-import React, { useEffect, useState, useRef } from "react";
+import React, { useEffect, useState, useRef, useLayoutEffect } from "react";
 import { useGameStage } from "../GameStage/hooks/useGameStage";
 import { GAME_STAGE_EVENTS } from "../GameStage/events";
 import { constraints } from "../GameStage/constraints";
 import gsap from "gsap";
 import _debounce from "lodash/debounce";
-import * as textFit from "../../utils/textFit.min.js";
+// import * as textFit from "../../utils/textFit.min.js";
 import { SpeechBubbleContext } from "./context/context.js";
 import { actions } from "./context/Reducer.js";
+import throttle from "lodash/throttle.js";
 
 export const useSpeechBubble = ({
-  anchor = null,
-  offset = { x: 0, y: 0 },
+  // offset: _offset = { x: 0, y: 0 }, // Note: offset must be set through useSpeak hook now
   showAnimationDuration = 0.5,
   enableTapToContinue = true,
   onTypingStart = null,
@@ -19,20 +19,19 @@ export const useSpeechBubble = ({
   onShowSpeechBubble = null,
 }) => {
   const context = React.useContext(SpeechBubbleContext);
-  const [
-    {
-      speech,
-      bubbleText,
-      show,
-      showTapToContinue,
-      isPrepared,
-      arrowPosition,
-      positions,
-    },
-    dispatch,
-  ] = context;
+  const [state, dispatch, speechBubbleAnchorRef, offsetRef] = context;
+  const {
+    speech,
+    bubbleText,
+    show,
+    showTapToContinue,
+    isPrepared,
+    arrowPosition,
+    positions,
+  } = state;
 
   const positionsRef = useRef(positions);
+  const constraintsRef = useRef(null);
   const bubbleRef = useRef();
 
   const setShow = (value) => {
@@ -60,8 +59,13 @@ export const useSpeechBubble = ({
     dispatch({ type: actions.setPositions, payload: value });
   };
 
+  const setConstraints = (value) => {
+    constraintsRef.current = value;
+  };
+
   const {
     doesElementBreakConstraints,
+    doRelativeBoundsBreakConstraints,
     getComputedConstraints,
     getPositionRelativeToGameStage,
     getGameStage,
@@ -73,33 +77,48 @@ export const useSpeechBubble = ({
       left: anchorLeft,
       width: anchorWidth,
       height,
-    } = getPositionRelativeToGameStage(anchor);
+    } = getPositionRelativeToGameStage(speechBubbleAnchorRef.current);
     const constraintBounds = getComputedConstraints();
     const bubbleContainerBounds = getPositionRelativeToGameStage(
       bubbleRef.current.parentElement,
     );
     let arrowLeft = anchorLeft + anchorWidth - bubbleContainerBounds.left;
-    // let arrowLeftPercent = (arrowLeft / bubbleContainerBounds.width) * 100;
+    let arrowLeftPercent = (arrowLeft / bubbleContainerBounds.width) * 100;
     if (anchorLeft + anchorWidth < constraintBounds.width / 2) {
-      arrowPosition = { left: arrowLeft + "px" };
+      arrowPosition = { left: arrowLeftPercent + "%" };
     } else {
       // later, the arrow should flip and adjust from the right
-      arrowPosition = { left: arrowLeft + "px" };
+      arrowPosition = { left: arrowLeftPercent + "%" };
     }
 
     return arrowPosition;
   };
 
   const setSpeechBubblePosition = () => {
-    if (!anchor) return;
-    const { left, bottom, width, height } =
-      getPositionRelativeToGameStage(anchor);
-    const gameStageBounds = getGameStage().getBoundingClientRect();
-    const leftPx = left + width / 2 + offset.x;
-    const leftPercent = (leftPx / gameStageBounds.width) * 100;
-    const bottomPx = bottom + height / 2 + offset.y * -1;
-    const bottomPercent = (bottomPx / gameStageBounds.height) * 100;
+    if (!speechBubbleAnchorRef?.current) {
+      // console.error("no anchor", anchorRef);
+      return;
+    }
+    const { left, bottom, width, height } = getPositionRelativeToGameStage(
+      speechBubbleAnchorRef.current,
+    );
 
+    let gameStageBounds = getGameStage().getBoundingClientRect();
+    let constraintBounds = getComputedConstraints();
+    // Center speech bubble above anchor
+    // NOTE: we previously used pixels for offset, now we use percent
+    const offset = offsetRef.current;
+    const leftPx = left + width / 2;
+    const leftPercent =
+      (leftPx / gameStageBounds.width) * 100 + parseFloat(offset.x);
+    const bottomPx = bottom + height / 2;
+    const bottomPercent =
+      (bottomPx / gameStageBounds.height) * 100 + parseFloat(offset.y) * -1;
+    let maxWidthPercent =
+      (constraintBounds.width / gameStageBounds.width) * 100;
+    if (maxWidthPercent > 70) {
+      maxWidthPercent = 65;
+    }
     setPositions({
       left: `${leftPercent}%`,
       bottom: `${bottomPercent}%`,
@@ -107,16 +126,17 @@ export const useSpeechBubble = ({
       right: "unset",
       width: "unset",
       height: "unset",
+      maxWidth: `${maxWidthPercent}%`,
+      // always use constraints to overwrite positions
+      ...constraintsRef.current,
     });
   };
 
-  useEffect(() => {
-    console.log("speech bubble positions", positions, anchor, bubbleRef);
-  }, [positions]);
+  // useEffect(() => {
+  //   console.log("speech bubble positions", positions, anchor, bubbleRef);
+  // }, [positions]);
 
-  const handleGameStageUpdated = () => {
-    applyConstraints();
-  };
+  const handleGameStageUpdated = () => applyConstraints();
 
   /**
    * Apply constraints
@@ -134,28 +154,47 @@ export const useSpeechBubble = ({
     if (!bubbleRef.current) {
       throw new Error("failed to apply constraint, could not find bubble ref");
     }
-    const breakConstraints = doesElementBreakConstraints(
-      bubbleRef.current.parentElement,
-    );
-    if (breakConstraints) {
-      const { constraintsBroken, constraintBounds } = breakConstraints;
-      console.error("broken constraints", constraintsBroken);
-      const adjustedPosition = constraintsBroken.reduce((acc, constraint) => {
-        if (constraint != "width" && constraint != "height") {
-          acc[constraint] =
-            `${constraintBounds[`${constraint}Percent`] * 100}%`;
-          // calculate percent values
-          const opposite = constraints[constraint].opposite;
-          acc[opposite] = "";
-        } else {
-          // do something
-        }
-        return acc;
-      }, {});
+    const speechBubbleContainer = bubbleRef.current.parentElement;
+    const breakConstraints = doesElementBreakConstraints(speechBubbleContainer);
 
-      setPositions({ ...positionsRef?.current, ...adjustedPosition });
+    if (breakConstraints) {
+      const { constraintsBroken, constraintBounds, elemBounds } =
+        breakConstraints;
+
+      // console.log("broken constraints", constraintsBroken, {
+      //   breakConstraints,
+      //   speechBubbleContainer,
+      // });
+      // constraints broken i.e. top, bottom, left, right
+      // anchor speech bubble to constraint limit
+      const constraintPositions = constraintsBroken.reduce(
+        (pos, constraint) => {
+          if (constraint != "width" && constraint != "height") {
+            pos[constraint] =
+              `${constraintBounds[`${constraint}Percent`] * 100}%`;
+            const opposite = constraints[constraint].opposite;
+            pos[opposite] = "unset";
+          } else {
+            // handle width/height
+            if (constraint == "width") {
+              // const widthPercent = constraintBounds.width / elemBounds
+              pos["maxWidth"] = constraintBounds.width + "px";
+            }
+            // console.log("%chandle width or height", "color:red");
+          }
+          // console.log(".     new pos ------>", pos);
+          return pos;
+        },
+        {},
+      );
+
+      // console.error("broken constraints", constraintsBroken, adjustedPosition);
+      setConstraints(constraintPositions);
+      setPositions({ ...positionsRef?.current, ...constraintsRef.current });
+
       return false;
     }
+    setConstraints({});
     return true;
   };
 
@@ -185,14 +224,20 @@ export const useSpeechBubble = ({
     }
   };
 
-  const computeFontSize = () =>
-    textFit(bubbleRef.current.querySelector(".speech"));
+  const computeFontSize = () => {
+    const speechTargets = bubbleRef.current.querySelectorAll(".speech");
+    // console.log("compute", speechTargets);
+    // textFit(speechTargets[0]);
+  };
 
   const handleResize = React.useCallback(
-    _debounce(() => {
-      applyConstraints();
-      computeFontSize();
-    }, 50),
+    throttle(() => {
+      if (applyConstraints()) {
+        setSpeechBubblePosition();
+      }
+
+      // setTimeout(() => computeFontSize(), 10);
+    }, 60),
     [],
   );
 
@@ -204,7 +249,7 @@ export const useSpeechBubble = ({
     setIsPrepared(false);
     // if bubble is already showing, hide it
     if (show) {
-      // console.log('hiding bubble');
+      // console.log("hiding bubble");
       await hideBubble();
     }
     // setting bubble text triggers the process showing the speech bubble
@@ -222,17 +267,18 @@ export const useSpeechBubble = ({
   };
 
   const handleTypingStart = () => {
-    // setIsSpeaking(true);
+    // console.log("onTypingStart");
     if (onTypingStart instanceof Function) {
-      // console.log('onTypingStart');
       onTypingStart();
     }
   };
 
   const handleTypingComplete = () => {
-    // setIsSpeaking(false);
+    // set speech bubble to null. This is important as it allows 3po to
+    // repeat the same phrase. Since setting the speech state triggers the useSpeak/useSpeechBubble
+    // process via useEffect, the new speech must be different from the current speech value
+    dispatch({ type: actions.speak, payload: "" });
     if (onTypingComplete instanceof Function) {
-      // console.log('onTypingComplete');
       onTypingComplete();
     }
   };
@@ -245,9 +291,9 @@ export const useSpeechBubble = ({
    * - set the position based on anchor
    * - fire 'onBeforeShowSpeechBubble'
    */
-  useEffect(() => {
+  useLayoutEffect(() => {
+    // console.log("1. Receive new speech", speech);
     if (!speech) return;
-    // console.log('1. Receive new speech', speech);
     speech && prepareBubble();
   }, [speech]);
 
@@ -262,10 +308,11 @@ export const useSpeechBubble = ({
    * !IMPORTANT: There is a potential for an infinite loop here. When positions are updated
    * checkConstraints is called, which updates the positions if constraints are broken.
    */
-  useEffect(() => {
+  useLayoutEffect(() => {
+    // console.log("new positions", positions);
     if (positions) {
-      // console.log('2. Adjust positions');
-      setArrowPosition(findArrowPosition());
+      const arrowPosition = findArrowPosition();
+      setArrowPosition(arrowPosition);
       checkConstraints().then((pass) => {
         if (pass) setIsPrepared(true);
       });
@@ -279,14 +326,14 @@ export const useSpeechBubble = ({
    * - set the scale to 0
    * - animate entrance
    */
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (isPrepared) {
-      // console.log('3. isPrepared - show the speech bubble');
+      // console.log("3. isPrepared - show the speech bubble");
       showBubble();
     }
   }, [isPrepared]);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     document.addEventListener(
       GAME_STAGE_EVENTS.updateconstraints,
       handleGameStageUpdated,
@@ -311,5 +358,6 @@ export const useSpeechBubble = ({
     parseSpeech,
     handleTypingStart,
     handleTypingComplete,
+    speechBubbleAnchorRef,
   };
 };

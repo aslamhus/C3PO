@@ -1,1 +1,3 @@
-export const speed = 0;
+export const speed = 1;
+
+export const BASE_PATH = ENV === "production" ? "/games/" : "/";

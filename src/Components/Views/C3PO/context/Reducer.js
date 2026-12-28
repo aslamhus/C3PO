@@ -1,3 +1,5 @@
+import { getRandomArrayElement } from "../../../../utils/utils";
+
 export const C3POStates = {
   REST: "rest",
   HIDDEN: "hidden",
@@ -5,46 +7,67 @@ export const C3POStates = {
 };
 
 export const C3PO_ACTIONS = {
+  setOptionsHaveBeenSet: "setOptionsHaveBeenSet",
   load: "load",
   speak: "speak",
   updateC3poState: "updateC3poState",
   toggleSpeechBubble: "toggleSpeechBubble",
   showBinary: "showBinary",
-  setIsBinaryVisible: "setIsBinaryVisible",
   guessChar: "guessChar",
   showTapToContinue: "showTapToContinue",
   hideTapToContinue: "hideTapToContinue",
   setEnergy: "setEnergy",
   setGameOver: "setGameOver",
   setGameComplete: "setGameComplete",
+  setMessage: "setMessage",
+  setCustomMessage: "setCustomMessage",
+  setLevel: "setLevel",
   restartGame: "restartGame",
+  setIntroFinished: "setIntroFinished",
+  setOutroStarted: "setOutroStarted",
+  setCurrentViewScreen: "setCurrentViewScreen",
+  setHighlightEnergyBar: "setHighlightEnergyBar",
 };
 
 export const initialState = {
+  optionsHaveBeenSet: false,
   loaded: false,
+  introFinished: false,
+  outroStarted: false,
   gameOver: false,
   gameComplete: false,
   c3poState: C3POStates.HIDDEN,
-  c3poRef: null,
-  c3poAnimateRef: null,
   speech: "",
   showSpeechBubble: false,
   showSpeechBubbleAnimationDuration: 0.5,
   isBinaryVisible: false,
   showTapToContinue: false,
   guesses: {},
-  message: "May the force be with you!",
-  // energy: 0.85,
-  energy: 0.1,
+  currentViewScreen: null,
+  highlightEnergyBar: false,
+  message: null,
+  // storyMessage: String("May the force be with you!").toUpperCase(),
+  storyMessage: String("May the force be with you!").toUpperCase(),
+  storyHint: "Don't forget to decode spaces and punctuation!",
+  customMessage: null,
+  // message: "AMINA",
+  // message: "IG-88",
+  energy: 0.65,
+  // energy: 0.2,
 };
 
 export const reducer = (state = initialState, action) => {
   switch (action.type) {
+    case C3PO_ACTIONS.setOptionsHaveBeenSet:
+      return {
+        ...state,
+        optionsHaveBeenSet: action.payload,
+      };
+
     case "load":
       return {
         ...state,
-        c3poRef: action.payload.c3poRef,
-        c3poAnimateRef: action.payload.c3poAnimateRef,
+
         loaded: true,
       };
     case "speak":
@@ -67,7 +90,7 @@ export const reducer = (state = initialState, action) => {
     case "showBinary":
       return {
         ...state,
-        showBinary: true,
+        showBinary: action.payload,
       };
 
     case "guessChar":
@@ -90,25 +113,52 @@ export const reducer = (state = initialState, action) => {
       };
     case "setEnergy":
       let energy = action.payload;
-      const [, increment, decrement, value] = energy.match(
-        /(\+=)?(-=)?([0-9]*?\.[0-9]*)/,
-      );
-      if (increment) {
-        energy = parseFloat(state.energy) + parseFloat(value);
-      } else if (decrement) {
-        energy = parseFloat(state.energy) - parseFloat(value);
-      }
-      // limit energy to 0 and 1
-
-      if (energy > 1) {
-        energy = 1;
-      } else if (energy < 0.01) {
-        energy = 0;
-      }
 
       return {
         ...state,
         energy,
+      };
+
+    case C3PO_ACTIONS.setHighlightEnergyBar:
+      return {
+        ...state,
+        highlightEnergyBar: action.payload,
+      };
+
+    case C3PO_ACTIONS.setIntroFinished:
+      return {
+        ...state,
+        introFinished: action.payload,
+      };
+
+    case C3PO_ACTIONS.setOutroStarted:
+      return {
+        ...state,
+        outroStarted: action.payload,
+      };
+
+    case C3PO_ACTIONS.setCurrentViewScreen:
+      return {
+        ...state,
+        currentViewScreen: action.payload,
+      };
+
+    case C3PO_ACTIONS.setMessage:
+      return {
+        ...state,
+        message: action.payload,
+      };
+
+    case C3PO_ACTIONS.setCustomMessage:
+      return {
+        ...state,
+        customMessage: action.payload,
+      };
+
+    case C3PO_ACTIONS.setLevel:
+      return {
+        ...state,
+        level: action.payload,
       };
 
     case C3PO_ACTIONS.setGameOver:
@@ -118,7 +168,9 @@ export const reducer = (state = initialState, action) => {
       };
 
     case C3PO_ACTIONS.restartGame:
-      return initialState;
+      return {
+        ...initialState,
+      };
 
     default:
       throw new Error(`unrecognised dispatch type ${action.type}`);

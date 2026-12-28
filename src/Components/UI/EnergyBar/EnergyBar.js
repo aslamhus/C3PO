@@ -2,11 +2,37 @@ import React, { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { getEnergyLevel, levels } from "./energy-levels";
 import "./energy-bar.css";
+import classNames from "classnames";
+import { useGameSound } from "../../hooks/useGameSound";
 
-export default function EnergyBar({ now = 1 }) {
+export default function EnergyBar({
+  now = 1,
+  highlight = false,
+  paused = false,
+}) {
   const energyBarRef = useRef();
-  const energyGlowTimeline = useRef(gsap.timeline());
+  const pulseSoundFxRef = useRef();
   const [energy, setEnergy] = useState(1);
+  const { cueSoundFx, fx } = useGameSound();
+
+  const energyBarClassname = classNames(
+    `energy-bar energy-level-${getEnergyLevel(energy)}`,
+    { "highlight-energy-bar": highlight },
+  );
+
+  const playPulseSoundEffect = async () => {
+    if (!pulseSoundFxRef.current) {
+      const pulseFx = await cueSoundFx(fx.imperialProbeSlow, { loop: true });
+      pulseSoundFxRef.current = pulseFx;
+    }
+  };
+
+  const stopPulseSoundEffect = async () => {
+    if (pulseSoundFxRef.current) {
+      pulseSoundFxRef.current.stop();
+      pulseSoundFxRef.current = null;
+    }
+  };
 
   const parseEnergyValue = () => {
     let energy = now;
@@ -20,48 +46,14 @@ export default function EnergyBar({ now = 1 }) {
 
   const handleAnimations = () => {
     animateEnergyChange();
-    // energyGlowTimeline.current.clear();
-    // if (energy < 0.49 && energy > 0.25) {
-    //   animateEnergyGlow();
-    // } else if (energy <= 0.25 && energy > 0.1) {
-    //   animateEnergyGlow({ duration: 0.75, color: 'yellow' });
-    // } else if (energy <= 0.1) {
-    //   animateEnergyGlow({ duration: 0.5, color: 'white' });
-    // }
   };
 
-  const animateEnergyGlow = (
-    options = { duration: 1, color: "rgb(84, 6, 84)" },
-  ) => {
-    energyGlowTimeline.current.clear();
-    const energyOutline = energyBarRef.current.parentElement;
-    energyGlowTimeline.current.to(energyOutline, {
-      borderColor: options.color,
-      duration: options.duration,
-      repeat: -1,
-      yoyo: true,
-      repeatDelay: 0.05,
+  const animateEnergyChange = () => {
+    let duration = 0.5;
+    gsap.to(energyBarRef.current, {
+      scaleX: energy,
+      duration,
     });
-    energyGlowTimeline.current.play();
-  };
-
-  const animateEnergyChange = () =>
-    gsap.to(energyBarRef.current, { scaleX: energy, duration: 0.5 });
-
-  const getEnergyBarBackground = () => {
-    switch (getEnergyLevel(energy)) {
-      case levels.full:
-      case levels.high:
-        return "green";
-      case levels.mid:
-        return "yellow";
-      case levels.low:
-        return "orange";
-      case levels.danger:
-        return "red";
-      default:
-        return "";
-    }
   };
 
   useEffect(() => {
@@ -71,8 +63,33 @@ export default function EnergyBar({ now = 1 }) {
   }, [energy]);
 
   useEffect(() => {
+    // TODO: change length of energy animation
+    // will have to cancel animation when multiple energy updates collide
+    // durationRef.current = ((energy - now) * 100).toFixed(2);
+
     setEnergy(parseEnergyValue(now));
+    if (now <= 0.3 && now > 0) {
+      playPulseSoundEffect();
+    } else {
+      stopPulseSoundEffect();
+    }
   }, [now]);
+
+  useEffect(() => {
+    if (paused) stopPulseSoundEffect();
+  }, [paused]);
+
+  useEffect(() => {
+    if (highlight) {
+      playPulseSoundEffect();
+    } else {
+      stopPulseSoundEffect();
+    }
+  }, [highlight]);
+
+  useEffect(() => {
+    return () => stopPulseSoundEffect();
+  }, []);
 
   return (
     <div className="energy-bar-container">
@@ -80,7 +97,7 @@ export default function EnergyBar({ now = 1 }) {
         <h3>C3PO Battery</h3>
         <EnergyPercent energy={energy} />
       </div>
-      <div className={`energy-bar energy-level-${getEnergyLevel(energy)}`}>
+      <div className={energyBarClassname}>
         <div
           ref={energyBarRef}
           className={`energy`}

@@ -4,11 +4,12 @@ export const GAME_CONTROL_ACTIONS = {
   toggleViewScreen: "toggleViewScreen",
   toggleControls: "toggleControls",
   toggleKeypad: "toggleKeypad",
+  setKeypadPressChar: "setKeypadPressChar",
   setPrimaryControlStripComponent: "setPrimaryControlStripComponent",
   setSecondaryControlStripComponent: "setSecondaryControlStripComponent",
   setTertiaryControlStripComponent: "setTertiaryControlStripComponent",
-  setCustomViewScreenComponents: "setCustomViewScreenComponents",
-  addCustomViewScreenComponent: "addCustomViewScreenComponent",
+  // setCustomViewScreenComponents: "setCustomViewScreenComponents",
+  // addCustomViewScreenComponent: "addCustomViewScreenComponent",
   beginGame: "beginGame",
   endGame: "endGame",
   setDisabledKeys: "setDisabledKeys",
@@ -29,7 +30,8 @@ export const initialState = {
   disabledKeys: {},
   showKeypad: false,
   keypadDisabled: false,
-  customViewScreenComponents: [],
+  customViewScreenComponents: null,
+  controlShowAnimationTime: 0.5,
 };
 
 export const reducer = (state = initialState, action) => {
@@ -58,7 +60,13 @@ export const reducer = (state = initialState, action) => {
       return {
         ...state,
         showKeypad: bool,
-        onPressChar: options?.onPressChar,
+        onPressChar: options?.onPressChar ?? state.onPressChar,
+      };
+
+    case GAME_CONTROL_ACTIONS.setKeypadPressChar:
+      return {
+        ...state,
+        onPressChar: action.payload,
       };
 
     case "setPrimaryControlStripComponent":
@@ -131,11 +139,11 @@ export const reducer = (state = initialState, action) => {
         keypadDisabled: action.payload,
       };
 
-    case "setCustomViewScreenComponents":
-      return {
-        ...state,
-        customViewScreenComponents: payload,
-      };
+    // case "setCustomViewScreenComponents":
+    //   return {
+    //     ...state,
+    //     customViewScreenComponents: payload,
+    //   };
 
     case "addCustomViewScreenComponent":
       return {

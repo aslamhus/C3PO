@@ -1,12 +1,16 @@
 import React, { useEffect, useRef } from "react";
 
-import { beginAnimation } from "../stars-animation";
+import { animateStars } from "../stars-animation";
 export default function SpaceBackground() {
   const ref = useRef();
 
   useEffect(() => {
     if (!ref.current) return;
-    beginAnimation(ref.current);
+    const stars = animateStars(ref.current);
+    stars.start();
+    return () => {
+      stars.destroy();
+    };
   }, []);
   return (
     <canvas

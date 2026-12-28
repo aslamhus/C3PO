@@ -59,12 +59,12 @@ export const characterToBinaryDict = {
   },
   punctuation: {
     "!": "00100001",
-    '"': "00100010",
+    // '"': "00100010",
     // "#": "00100011",
     // $: "00100100",
     // "%": "00100101",
     "&": "00100110",
-    // "'": "00100111",
+    "'": "00100111",
     // "(": "00101000",
     // ")": "00101001",
     // "*": "00101010",
@@ -73,7 +73,7 @@ export const characterToBinaryDict = {
     "-": "00101101",
     ".": "00101110",
     // "/": "00101111",
-    // ":": "00111010",
+    ":": "00111010",
     // ";": "00111011",
     // "<": "00111100",
     // "=": "00111101",
@@ -104,6 +104,17 @@ export const characterToBinaryDict = {
     9: "00111001",
   },
 };
+
+export const allBinaryEntries = (() => {
+  const all = Object.keys(characterToBinaryDict).reduce((acc, charGroup) => {
+    acc = {
+      ...acc,
+      ...characterToBinaryDict[charGroup],
+    };
+    return acc;
+  }, {});
+  return Object.entries(all);
+})();
 
 export const binaryToCharacter = {
   "01100001": "a",

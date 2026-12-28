@@ -14,6 +14,12 @@ class MusicTrack extends Track {
   }
 
   /**
+   * @returns {HTMLAudioElement}
+   */
+  getAudioElement() {
+    return this.audioElement;
+  }
+  /**
    * Create Media Element Source
    * For longer sounds like bg music
    * @param {HTMLAudioElement} audioElement
@@ -40,9 +46,11 @@ class MusicTrack extends Track {
   }
 
   play() {
-    // resume music if suspended
-    this.audioElement.play().catch((err) => {
-      console.error("cueMusicError", err);
+    return new Promise((resolve) => {
+      this.audioElement.play().catch((err) => {
+        console.error("cueMusicError", err);
+      });
+      this.audioElement.addEventListener("pause", resolve);
     });
   }
 

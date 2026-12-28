@@ -1,0 +1,46 @@
+@use "@styles/_vars";
+
+.service-worker-update-toast {
+  background-color: vars.$primary-600;
+  border: 2px solid vars.$primary-200;
+  border-radius: 2cqw;
+  overflow: hidden;
+  // --box-shadow-glow-spread-1: 2px;
+  // --box-shadow-glow-blur-1: 20px;
+  // --box-shadow-glow-spread-2: 5px;
+  // --box-shadow-glow-blur-2: 5px;
+  animation: boxShadowGlow 2s ease-in-out alternate infinite;
+
+  .toast-header {
+    background: vars.$primary-800;
+    display: flex;
+    gap: 1cqw;
+    color: vars.$highlight-yellow;
+    padding-bottom: 0;
+    padding-top: 0;
+    border: none;
+    button {
+      font-size: 1.5cqw;
+      //   background-color: vars.$primary-600;
+      //   border: 1px solid vars.$primary-200;
+      filter: invert(0.5) sepia(1) saturate(5) hue-rotate(175deg);
+      opacity: 1;
+      margin-bottom: 0;
+      margin-top: 0;
+      &:hover {
+        // background-color: transparent;
+        box-shadow: none;
+        opacity: 0.5;
+      }
+    }
+  }
+  .toast-body {
+    background: vars.$primary-800;
+    // --bs-toast-padding-x: 0cqw;
+    color: vars.$primary-100 !important;
+    button {
+      width: 100%;
+      margin: 0;
+    }
+  }
+}

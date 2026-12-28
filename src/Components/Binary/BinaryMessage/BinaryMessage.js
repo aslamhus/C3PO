@@ -1,35 +1,82 @@
-import React, { useState, useEffect, useRef } from "react";
+import React, {
+  useState,
+  useEffect,
+  useRef,
+  useMemo,
+  useLayoutEffect,
+  useCallback,
+} from "react";
 import gsap from "gsap";
 import Byte from "../Byte/Byte";
-import { useGameSound } from "../../hooks/useGameSound";
-import { fx } from "../../hooks/useGameSound";
-import { getByteDataFromMessage } from "./utils";
+import { getByteDataFromMessage, connectFullWords } from "./utils";
 import "./binary-message.css";
-import { useGameControl } from "../../GameControl/hooks/useGameControl";
-
+import { displayBits } from "../../Views/C3PO/Components/BinaryLesson/Slides/animations/slide1/display-bits";
+import { useGameSound } from "../../hooks/useGameSound";
+import useBytesMounted from "./hooks/useBytesMounted";
+import { motion, AnimatePresence } from "framer-motion";
+import classNames from "classnames";
 const animationSpeed = 0.5;
 
+/**
+ * TODO:
+ * handleCharDecoded should fire onGuessCorrect,
+ * handleGuessAnimationComplete should only fire onGuessIncorrect
+ * Remove onGuessAnimationComplete or make it only deal with animation logic,
+ * remove onCharDecoded
+ */
 export default function BinaryMessage({
   message,
-  decoded = [false, true, false, true, true, true],
+  decoded = [],
+  hidden,
   show,
   onShow,
   guessChar,
-  onGuessAnimationStart,
-  onGuessAnimationComplete,
+  onGuessStart,
+  onGuessComplete,
+  onGuessCorrect,
+  onGuessIncorrect,
+  onWordDecoded,
+  onCharDecoded,
+  onMessageDecoded,
 }) {
   const [byteData, setByteData] = useState([]);
   const binaryRef = useRef();
+
+  const sound = useGameSound();
+
+  const {
+    onByteMount,
+    bytesReady,
+    isMounted,
+    bytesDisplayed,
+    setBytesDisplayed,
+  } = useBytesMounted({
+    message,
+    hidden,
+    onDisplayBytes: () => {
+      console.log("bytes ready -> display bits", {
+        bytesReady,
+        isMounted,
+        binaryRef,
+      });
+      displayBits(binaryRef, 0, sound, ".byte-bits", "chirp")
+        .play()
+        .then(() => {
+          setBytesDisplayed(true);
+        });
+    },
+  });
   const masterTimelineRef = useRef(
     gsap.timeline({
       paused: true,
-      onComplete: handleGuessAnimationComplete,
-      onStart: handleGuessAnimationStart,
     }),
   );
   const childTimelinesRef = useRef([]);
-  const { cueSoundFx, cueMusic } = useGameSound();
-  const control = useGameControl();
+
+  const binaryMessageClassname = classNames("binary-message", {
+    "bytes-displayed": bytesDisplayed,
+    ready: bytesReady,
+  });
 
   /**
    * Guess
@@ -43,28 +90,29 @@ export default function BinaryMessage({
   const guess = (guessChar) => {
     const [char, binary] = guessChar;
     let delay = 0,
-      delayIncrement = 0.05 * animationSpeed,
+      delayIncrement = 0.1 * animationSpeed,
       guessWasCorrect = false,
       countCharsFound = 0;
 
     const { current: masterTl } = masterTimelineRef;
     // clear animation timeline
     masterTl.clear();
-    setByteData((prev) => {
-      let bits = prev.map((data, index) => {
-        // if not decoded add to animation timeline
-
-        if (data.binary == binary) {
-          countCharsFound++;
-          guessWasCorrect = true;
-        }
-        data.guess = binary;
-
-        return data;
-      });
-
-      return bits;
+    // Note: we don't actually change the decoded state
+    // at this point, we simply count the total characters decoded (if any)
+    // decoding happens in the child component, Byte, so that the decoded
+    // animation can run at the appropriate time. The decoded animation
+    // is triggered by setting bytes "decoded" prop to true
+    let bits = byteData.map((data, index) => {
+      if (data.binary == binary) {
+        countCharsFound++;
+        guessWasCorrect = true;
+      }
+      data.guess = binary;
+      return data;
     });
+    // send the guess to the byte component
+    setByteData(bits);
+
     childTimelinesRef.current.forEach(([childTl, id, char]) => {
       // console.log("play animation for", char, { timelinesChar: char });
       childTl.play();
@@ -73,10 +121,7 @@ export default function BinaryMessage({
       delay += delayIncrement;
     });
 
-    cueSoundFx(fx.working2);
-    masterTl.eventCallback("onStart", () =>
-      handleGuessAnimationStart(guessWasCorrect, countCharsFound, char, binary),
-    );
+    masterTl.eventCallback("onStart", () => handleGuessStart(char, binary));
 
     masterTl.eventCallback("onComplete", () =>
       handleGuessAnimationComplete(
@@ -84,115 +129,98 @@ export default function BinaryMessage({
         countCharsFound,
         char,
         binary,
+        bits,
       ),
     );
     masterTl.play(0);
   };
 
-  const handleCharDecoded = ({ char, binaryCode, id }) => {
-    setByteData((prev) => {
-      return prev.map((data) => {
-        if (data.binary == binaryCode) {
-          data.decoded = true;
-        }
-        return data;
-      });
+  // /**
+  //  * Fired after byte guess animation completes
+  //  */
+  const handleCharDecoded = ({
+    char,
+    binaryCode,
+    id,
+    byteRef,
+    wordFound = false,
+  }) => {
+    if (onCharDecoded instanceof Function) {
+      onCharDecoded({ char, binaryCode, id, byteRef, wordFound });
+    }
+  };
+
+  const handleWordDecoded = ({ char, id, byteRef, binaryCode }) => {
+    if (!isMounted) return;
+    // Note: when the word is decoded, the byte holding the last guessed char
+    // will be removed from byteData, so it never fires onCharDecoded.
+    // Therefore we should fire onCharDecoded with the last guessed char
+    if (onWordDecoded instanceof Function) {
+      onWordDecoded({ word: char, char: guessChar, id, byteRef });
+    }
+    handleCharDecoded({
+      char: guessChar[0],
+      binaryCode,
+      id,
+      byteRef,
+      wordFound: true,
     });
   };
 
-  const connectFullWords = (byteData) => {
-    const bits = [];
-    let foundWord = false;
-    byteData.forEach((bit, index) => {
-      if (bit.char == " " || bit.char == "." || bit.char == "!") {
-        // go backward until you hit another space or first char
-        let prev = index - 1;
-        let decoded = false;
-        while (prev > -1 && byteData[prev].char != " ") {
-          decoded = byteData[prev].decoded;
-          if (!decoded) {
-            break;
-          }
-          prev--;
-        }
-        if (decoded) {
-          foundWord = true;
-          const decodedWord = byteData.slice(prev + 1, index);
-          const fullWord = decodedWord.map((d) => d.char).join(" ");
-          bits.splice(decodedWord.length * -1);
-          bits.push({
-            wordFound: true,
-            char: fullWord,
-            decoded: true,
-          });
-        }
+  const handleGuessAnimationComplete = (
+    guessWasCorrect,
+    countCharsFound,
+    char,
+    binary,
+    bits,
+  ) => {
+    // note: once the guess animation is complete we can safely set each
+    // correctly guessed bit decoded property to true
+    bits = bits.map((b) => {
+      if (b.binary == binary) {
+        b.decoded = true;
       }
-
-      bits.push(bit);
+      return b;
     });
-    if (foundWord) {
-      // force all to rerender
-      setByteData(bits);
+    bits = connectFullWords(bits);
+
+    setByteData(bits);
+    const params = [guessWasCorrect, countCharsFound, char, binary, bits];
+    if (onGuessComplete instanceof Function) {
+      onGuessComplete(...params);
+    }
+    if (guessWasCorrect) {
+      if (onGuessCorrect instanceof Function) {
+        onGuessCorrect(...params);
+      }
+    } else {
+      if (onGuessIncorrect instanceof Function) {
+        onGuessIncorrect(...params);
+      }
     }
   };
 
-  const handleGuessAnimationComplete = (wasCorrect, char, binary) => {
-    if (onGuessAnimationComplete instanceof Function) {
-      onGuessAnimationComplete(wasCorrect, char, binary);
-    }
-    if (!wasCorrect) {
-      cueSoundFx(fx.error);
-    }
-    connectFullWords(byteData);
-  };
-
-  const handleGuessAnimationStart = () => {
-    if (onGuessAnimationStart instanceof Function) {
-      onGuessAnimationStart();
-    }
-  };
-
-  const onChildAnimationComplete = (id, binary, didDecode) => {
-    if (didDecode) {
-      cueSoundFx(fx.success);
+  const handleGuessStart = () => {
+    if (onGuessStart instanceof Function) {
+      onGuessStart(byteData);
     }
   };
 
   const addByteAnimationToTimeline = (id, timeline, char) => {
-    // console.log("add child timeline", id, char);
+    // console.log("add  timeline", { id, char });
     childTimelinesRef.current.push([timeline, id, char]);
   };
 
   const removeByteAnimationTimeline = (id, char) => {
     childTimelinesRef.current = childTimelinesRef.current.filter(
       ([timeline, _id]) => {
+        if (_id == id) {
+          // console.log("remove byte animation", { id, char });
+        }
         return _id != id;
       },
     );
-    // console.log("----> new timeline", childTimelinesRef.current);
   };
-
-  /**
-   * Animate entrance of binary message
-   */
-  useEffect(() => {
-    if (show) {
-      gsap.fromTo(
-        binaryRef.current,
-        { opacity: 0, y: "+50%" },
-        {
-          opacity: 1,
-          y: 0,
-          duration: 1,
-          onComplete: () => {
-            if (onShow instanceof Function) {
-              onShow();
-            }
-          },
-        },
-      );
-    }
-  }, [show]);
 
   /**
    * Guess a character
@@ -203,50 +231,75 @@ export default function BinaryMessage({
     }
   }, [guessChar]);
 
+  /**
+   * Set the byte data when a new message is received
+   */
   useEffect(() => {
-    const data = getByteDataFromMessage(message.toUpperCase(), decoded);
+    if (!message?.length) return;
+    let data;
+    try {
+      data = getByteDataFromMessage(message, decoded);
+    } catch (error) {
+      console.error("error converting message to bytes", { message }, error);
+      throw error;
+    }
+    setByteData(connectFullWords(data));
     const preDecodedChars = data
       .filter((bit) => bit.decoded)
       .map((bit) => bit.char);
-
-    setByteData(data);
     if (preDecodedChars.length) {
+      // TODO: check if every each unique predecoded char covers all its instances
+      // and ony then, disable the chars
       // control.disableKeys(preDecodedChars);
     }
+    setBytesDisplayed(false);
+    console.log("message", message);
   }, [message]);
 
+  useEffect(() => {
+    if (!byteData.length) return;
+    if (byteData.every((bit) => bit.decoded === true)) {
+      if (onMessageDecoded instanceof Function) {
+        onMessageDecoded(message);
+      }
+    }
+  }, [byteData]);
+
   return (
-    <div ref={binaryRef} className="binary-message" style={{ opacity: 0 }}>
+    <motion.div
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      transition={{ delay: 0.05 }}
+      ref={binaryRef}
+      className={binaryMessageClassname}
+      // style={{ opacity: 0 }}
+      hidden={hidden}
+    >
       <div className="binary-message-scroll-container">
         {byteData.map((data, index) => {
           return (
-            <React.Fragment
-              key={`binary-message-img-${data?.binary}-${index}-${data.key ?? index}`}
-            >
+            <React.Fragment key={`binary-message-${data.uniqid}`}>
               <Byte
-                // src={data.url}
-
                 {...data}
-                id={`binary-message-${index}`}
+                id={`binary-message-${data.uniqid}`}
                 index={index}
                 binaryCode={data.binary}
                 guessBinary={data.guess}
                 char={data.char}
                 wordFound={data?.wordFound}
                 animationDelay={data.animationDelay}
-                onAnimationComplete={onChildAnimationComplete}
+                // onByteGuessAnimationComplete={onByteGuessAnimationComplete}
                 onBuildAnimationTimeline={addByteAnimationToTimeline}
                 onRemoveAnimationTimeline={removeByteAnimationTimeline}
-                onDecoded={handleCharDecoded}
+                onCharDecoded={handleCharDecoded}
+                onWordDecoded={handleWordDecoded}
                 animationSpeed={animationSpeed}
+                onMount={onByteMount}
               />
-              {/* {index > 1 && (index + 1) % columnCount == 0 && (
-              <div style={{ flexBasis: '100%', height: 0, width: 0 }}></div>
-            )} */}
             </React.Fragment>
           );
         })}
       </div>
-    </div>
+    </motion.div>
   );
 }

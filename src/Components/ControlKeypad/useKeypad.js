@@ -2,6 +2,8 @@ import React, { useEffect, useRef, useState } from "react";
 import MenuButton from "../UI/Buttons/MenuButton/MenuButton";
 import gsap from "gsap";
 import { CONTROL_STRIP_TYPE } from "../GameControl/hooks/useGameControl";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { faBook } from "@fortawesome/free-solid-svg-icons";
 
 /**
  * Note on useKeypad imperative sneakiness.
@@ -32,66 +34,29 @@ export const useKeypad = (props) => {
     charGroupRef.current = value;
   };
 
-  /**
-   * Render control strip with keypad menu buttons
-   */
-  const renderControlStripComponent = (charGroup) => {
-    setControlStripComponent(
-      <div
-        style={{
-          display: "flex",
-          justifyContent: "center",
-          alignItems: "center",
-          height: "100%",
-          gap: "0.5rem",
-        }}
-      >
-        <MenuButton
-          // className={charGroup == 'uppercase' || charGroup == 'lowercase' ? 'active' : ''}
-          // onClick={toggleLetterCase}
-          active={charGroup == "uppercase"}
-          onClick={() => setCharGroup("uppercase")}
-        >
-          {/* {charGroup == 'lowercase' ? 'AZ' : 'az'} */}
-          A-Z
-        </MenuButton>
-        <MenuButton
-          active={charGroup == "numbers"}
-          onClick={() => setCharGroup("numbers")}
-        >
-          123
-        </MenuButton>
-        <MenuButton
-          active={charGroup == "punctuation"}
-          onClick={() => setCharGroup("punctuation")}
-        >
-          #+=
-        </MenuButton>
-      </div>,
-      CONTROL_STRIP_TYPE.SECONDARY,
-    );
-  };
-  const renderMenuButtons = () => renderControlStripComponent(charGroup);
-
   const toggleLetterCase = () => {
     const newCase =
       charGroupRef.current == "uppercase" ? "lowercase" : "uppercase";
     setCharGroup(newCase);
   };
 
-  const handlePressChar = (char, binary) => {
+  const handlePressChar = (...args) => {
     if (onPressChar instanceof Function) {
-      onPressChar(char, binary);
+      onPressChar(...args);
     }
   };
 
   const handleLoad = async () => {
-    await gsap.fromTo(
-      keypadRef.current,
-      { opacity: 0, y: "+50%" },
-      { opacity: 1, y: 0, duration: 1 },
-    );
-    renderMenuButtons();
+    // await gsap.fromTo(
+    //   keypadRef.current,
+    //   {
+    //     opacity: 0,
+    //     flexBasis: 0,
+    //     // y: "+20%"
+    //   },
+    //   { opacity: 1, y: 0, duration: 0.5, flexBasis: "40%" },
+    // );
+    // renderMenuButtons();
     if (onLoad instanceof Function) {
       onLoad();
     }
@@ -103,12 +68,12 @@ export const useKeypad = (props) => {
     }
   }, [show]);
 
-  useEffect(() => {
-    // handleLoad();
-    if (charGroup && show) {
-      renderMenuButtons();
-    }
-  }, [charGroup]);
+  // useEffect(() => {
+  //   // handleLoad();
+  //   if (charGroup && show) {
+  //     renderMenuButtons();
+  //   }
+  // }, [charGroup]);
 
-  return { charGroup, disabled, handlePressChar, keypadRef };
+  return { charGroup, disabled, handlePressChar, keypadRef, setCharGroup };
 };

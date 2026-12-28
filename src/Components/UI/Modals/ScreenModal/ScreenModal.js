@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useRef } from "react";
+import React, { useEffect, useState, useRef, useId } from "react";
 import ScreenModalBody from "./Components/ScreenModalBody";
 import ScreenModalFooter from "./Components/ScreenModalFooter";
 import ScreenModalHeader from "./Components/ScreenModalHeader";
@@ -66,6 +66,8 @@ const ScreenModal = React.forwardRef(
       closeAllMenusOnOverlayClick = false,
       width,
       height,
+      style,
+      onShowAnimationComplete,
       animate = true,
       portal, // add it to any container (defaults to gamestage)
     },
@@ -74,6 +76,7 @@ const ScreenModal = React.forwardRef(
     const [show, setShow] = useState(_controlledShow ?? false);
     const [mounted, setMounted] = useState(false);
     const ref = useRef();
+    const id = useId();
 
     const getOverlay = () => ref.current;
     const getWrapper = () => ref.current?.firstElementChild;
@@ -88,17 +91,19 @@ const ScreenModal = React.forwardRef(
       },
     );
 
-    const handleShow = (event) => {
-      animateIn();
+    const handleShow = async (event) => {
       gameStage.blur();
       if (onShow instanceof Function) {
         onShow();
+      }
+      await animateIn();
+      if (onShowAnimationComplete instanceof Function) {
+        onShowAnimationComplete();
       }
     };
 
     const handleClose = () => {
       animateOut();
-      unblurGameStage();
       if (onClose instanceof Function) {
         onClose();
       }
@@ -114,7 +119,7 @@ const ScreenModal = React.forwardRef(
       }
       if (!event.target.classList.contains("screen-modal-dialog")) return;
       if (overlay && closeOnOverlayClick) {
-        setShow(false);
+        handleClose();
       }
     };
 
@@ -123,6 +128,7 @@ const ScreenModal = React.forwardRef(
       const modals = document.body.querySelectorAll(
         ".screen-modal[data-has-overlay='true'][data-show='true']",
       );
+
       if (!modals?.length) {
         gameStage.unBlur();
       }
@@ -130,26 +136,37 @@ const ScreenModal = React.forwardRef(
 
     const gameStage = useGameStage();
 
-    const animateIn = () => {
-      gsap.set(getWrapper(), { overflowY: "hidden" });
-      gsap.to(getOverlay(), {
-        opacity: 1,
-        pointerEvents: "all",
-      });
-      gsap.to(getWrapper(), {
-        height: height ?? "auto",
-        pointerEvents: "all",
-        opacity: 1,
-        duration: 0.5,
+    const animateIn = async () => {
+      if (!ref.current) return;
+      const duration = 0.55;
+      const tl = gsap.timeline({
         onComplete: () => {
           gsap.set(getWrapper(), {
             overflowY: "scroll",
           });
         },
       });
+      tl.set(getWrapper(), { overflowY: "hidden" });
+      tl.set(getOverlay(), {
+        pointerEvents: "all",
+      });
+      tl.to(getOverlay(), { opacity: 1, duration: duration / 2 }, 0);
+      tl.to(
+        getWrapper(),
+        {
+          height: height ?? "auto",
+          pointerEvents: "all",
+          borderColor: "transparent",
+          opacity: 1,
+          duration,
+        },
+        0,
+      );
+      return tl.play();
     };
 
     const animateOut = () => {
+      if (!ref.current) return;
       gsap.set(getWrapper(), { overflowY: "hidden" });
       gsap.to(getOverlay(), {
         opacity: 0,
@@ -161,10 +178,19 @@ const ScreenModal = React.forwardRef(
         duration: 0.2,
         height: "0",
         pointerEvents: "none",
+        onComplete: () => {
+          setShow(false);
+        },
       });
     };
 
     const resetAnimation = () => {
+      if (!getWrapper()) {
+        throw new Error("No wrapper");
+      }
+      if (!getOverlay()) {
+        throw new Error("No overlay");
+      }
       gsap.set(getOverlay(), {
         opacity: 0,
         pointerEvents: "none",
@@ -178,17 +204,20 @@ const ScreenModal = React.forwardRef(
     };
 
     useEffect(() => {
-      // if (!mounted) return;
       if (show) {
-        console.log("show");
         handleShow();
       } else {
-        handleClose();
+        unblurGameStage();
       }
     }, [show]);
 
     useEffect(() => {
-      setShow(_controlledShow);
+      if (show == _controlledShow) return;
+      if (_controlledShow) {
+        setShow(true);
+      } else {
+        handleClose();
+      }
     }, [_controlledShow]);
 
     useEffect(() => {
@@ -201,6 +230,9 @@ const ScreenModal = React.forwardRef(
       }
     }, [ref.current, gameStage.state.loaded]);
 
+    /**
+     * Only occurs when parent component unmounts portal, not when show is set to false
+     */
     useEffect(() => {
       return () => {
         unblurGameStage();
@@ -210,36 +242,38 @@ const ScreenModal = React.forwardRef(
     if (!gameStage.state.loaded) return null;
 
     return (
-      <>
-        {show &&
-          createPortal(
-            <div
-              className={screenModalClassName}
-              ref={ref}
-              onClick={handleClickOverlay}
-              data-has-overlay={overlay}
-              data-show={show}
-            >
-              {/* Animate the height of the screen modal wrapper, not the modal container
+      show &&
+      createPortal(
+        <div
+          className={screenModalClassName}
+          ref={ref}
+          onClick={handleClickOverlay}
+          data-has-overlay={overlay}
+          data-show={show}
+        >
+          {/* Animate the height of the screen modal wrapper, not the modal container
           this allows us to add padding to the container. If padding is given to the height
           animated wrapper, it will still be visible even with height 0 */}
-              <div
-                className="screen-modal-wrapper"
-                style={{ width: width ?? "auto", height: height ?? "auto" }}
-              >
-                <div
-                  className="screen-modal-container"
-                  style={{ height: "100%" }}
-                  ref={forwardRef}
-                >
-                  {renderChildren(children)}
-                </div>
-              </div>
-            </div>,
+          <div
+            className="screen-modal-wrapper"
+            style={{
+              width: width ?? "auto",
+              height: height ?? "auto",
+              ...style,
+            }}
+          >
+            <div
+              className="screen-modal-container"
+              style={{ height: "100%" }}
+              ref={forwardRef}
+            >
+              {renderChildren(children)}
+            </div>
+          </div>
+        </div>,
 
-            portal ?? document.querySelector(".app"),
-          )}
-      </>
+        portal ?? document.querySelector(".app"),
+      )
     );
   },
 );

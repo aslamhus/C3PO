@@ -1,4 +1,4 @@
-import React, { useEffect, useReducer, useRef } from "react";
+import React, { useEffect, useLayoutEffect, useReducer, useRef } from "react";
 import { GameOptionsContext } from "./context";
 import { GAME_OPTIONS_ACTIONS, initialState, reducer } from "./Reducer";
 import { toggleFullScreen } from "../hooks/utils";
@@ -9,9 +9,16 @@ export default function GameOptionsContextProvider({ children }) {
   const showOptionsMenuRef = useRef();
 
   const toggleOptionsMenuWithSpaceBar = (event) => {
-    const { key } = event;
-    if (document.activeElement.nodeName === "INPUT") return;
-    if (key == " ") {
+    const { code } = event;
+    if (
+      document.activeElement.nodeName === "INPUT" &&
+      document.activeElement.type !== "range"
+    )
+      return;
+
+    if (code == "Space") {
+      event.preventDefault();
+      event.stopPropagation();
       const value = !showOptionsMenuRef.current;
 
       dispatch({
@@ -23,9 +30,9 @@ export default function GameOptionsContextProvider({ children }) {
   };
 
   const toggleFullScreenOnFKey = (event) => {
-    const { key } = event;
+    const { code } = event;
     if (document.activeElement.nodeName === "INPUT") return;
-    if (key == "f") {
+    if (code == "KeyF") {
       toggleFullScreen();
     }
   };
@@ -34,10 +41,11 @@ export default function GameOptionsContextProvider({ children }) {
     toggleOptionsMenuWithSpaceBar(event);
     toggleFullScreenOnFKey(event);
   };
-  useEffect(() => {
-    document.addEventListener("keypress", handleKeyPress);
+
+  useLayoutEffect(() => {
+    document.addEventListener("keydown", handleKeyPress);
     return () => {
-      document.removeEventListener("keypress", handleKeyPress);
+      document.removeEventListener("keydown", handleKeyPress);
     };
   }, []);
 

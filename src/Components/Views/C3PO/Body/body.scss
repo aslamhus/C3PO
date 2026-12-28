@@ -13,12 +13,13 @@ C3PO's animations may overflow its bounds, however.
   user-select: none;
   -webkit-user-select: none;
   -moz-user-select: none;
-  position: relative;
+  position: absolute;
   z-index: 2;
   width: 100%;
   height: 80%;
   max-height: 80%;
-  bottom: -35px;
+  bottom: -5%;
+  // bottom: -35px;
   /* background: orange; */
 }
 .body {
@@ -286,7 +287,7 @@ it, the eyes lose their position when the viewport is very small **/
 .body-part.left-leg {
   /** you can rotate this **/
   position: absolute;
-  top: 49%;
+  top: 47%;
   left: 1%;
   height: 99%;
   width: auto;
@@ -298,7 +299,7 @@ it, the eyes lose their position when the viewport is very small **/
 .body-part.right-leg {
   /** you can rotate this **/
   position: absolute;
-  top: 48%;
+  top: 44%;
   right: -6%;
   width: auto;
   height: 102%;
@@ -352,10 +353,10 @@ Transparent reference image for sizes **/
   }
 }
 /** C3PO torso battery **/
-.energy-level-full .body-part.torso::after {
-  --background: rgb(6, 196, 72);
-  --duration: 3s;
-}
+// .energy-level-full .body-part.torso::after {
+//   --background: rgb(6, 196, 72);
+//   --duration: 3s;
+// }
 .energy-level-high .body-part.torso::after {
   --background: rgba(18, 255, 101, 0.258);
   mix-blend-mode: color;
@@ -369,11 +370,12 @@ Transparent reference image for sizes **/
 
 .energy-level-low .body-part.torso::after {
   --background: rgba(255, 255, 7, 0.529);
-  mix-blend-mode: hard-light;
+  mix-blend-mode: color-dodge;
   --duration: 1s;
 }
 .energy-level-danger .body-part.torso::after {
   --background: red;
+  mix-blend-mode: hard-light;
   --color: rgb(239, 246, 177);
   --duration: 1s;
 }
@@ -393,8 +395,13 @@ Transparent reference image for sizes **/
     background: var(--background);
     box-shadow: 0px 0px 10px 2px var(--color);
     opacity: 0.25;
-    // mix-blend-mode: lighten;
     mix-blend-mode: color-dodge;
+    // mix-blend-mode: color-burn;
+  }
+  &.highlight-energy-bar {
+    .body-part.torso::after {
+      animation: highlight-battery 1s ease alternate infinite !important;
+    }
   }
   &:not(.game-over) .body-part.torso::after {
     animation: glow var(--duration) alternate infinite;
@@ -417,5 +424,19 @@ Transparent reference image for sizes **/
   }
   to {
     opacity: 0.5;
+  }
+}
+
+@keyframes highlight-battery {
+  from {
+    mix-blend-mode: color-burn;
+    background-color: lightblue;
+    box-shadow: 0px 0px 5px 0px white;
+  }
+  to {
+    mix-blend-mode: color-burn;
+    background-color: rgba(220, 16, 231, 0.852);
+
+    box-shadow: 0px 0px 10px 2px rgba(128, 0, 128, 0.998);
   }
 }

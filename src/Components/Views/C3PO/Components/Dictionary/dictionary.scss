@@ -1,0 +1,67 @@
+@use "@styles/_vars";
+.dictionary {
+  height: 100%;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  padding: 1rem;
+}
+.dictionary-entries {
+  padding: 0.85cqw;
+  overflow: scroll;
+  font-size: smaller;
+  width: 100%;
+  ul {
+    column-count: 3;
+    margin: 0;
+    margin-block-start: 0;
+    padding: 0;
+    width: 100%;
+  }
+}
+.dict-title-container {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  margin-bottom: 2rem;
+  .dict-stats {
+    font-size: 1cqw;
+    border: 1px solid vars.$primary-400;
+    padding: 1cqw;
+    border-radius: 10px;
+    line-height: 2;
+  }
+}
+li.dict-entry {
+  list-style: none;
+  margin: 0;
+  font-size: 1.5cqw;
+  color: vars.$primary-200;
+  & > div {
+    display: flex;
+    justify-content: space-around;
+    padding: 0.25rem;
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: "tnum";
+    span.dict-entry-binary {
+      font-family: var(--binary-font);
+    }
+    span.dict-entry-char {
+      text-align: right;
+    }
+  }
+  &:nth-of-type(odd) {
+    background: rgba(255, 255, 255, 0.025) !important;
+  }
+  &:nth-child(even) {
+    background: rgba(18, 215, 58, 0.105);
+  }
+  &[data-found="true"] {
+    color: vars.$tertiary-100 !important;
+  }
+  &:hover {
+    color: inherit;
+    opacity: 0.8;
+    box-shadow: none;
+  }
+}

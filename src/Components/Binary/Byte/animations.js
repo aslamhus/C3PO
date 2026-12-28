@@ -3,17 +3,43 @@ import gsap from "gsap";
 export const getTimeline = (
   byteRef,
   colors,
-  options = { delay: 0.1, duration: 0.3 },
+  options = {
+    delay: 0.1,
+    duration: 0.3,
+    onStart: null,
+    onComplete: null,
+    onUpdate: null,
+  },
 ) => {
-  const { delay, duration } = options;
-  const tl = gsap.timeline({ delay, paused: true });
+  const { delay, duration, onStart, onComplete, onUpdate } = options;
+  const tl = gsap.timeline({
+    delay,
+    paused: true,
+    onStart,
+    onUpdate,
+  });
+
   // reverse array without repeating last color.
+  const el = byteRef.current.querySelector(".byte-bits");
   colors.push(...[...colors].reverse().slice(1));
+
   colors.forEach((color) =>
-    tl.to(byteRef.current, { backgroundColor: color, duration }),
+    tl.to(el, {
+      "--angle": "90deg",
+      "--c1": color,
+      "--c2": "#044366",
+      // backgroundColor: color,
+      duration,
+    }),
   );
-  tl.to(byteRef.current, { backgroundColor: "transparent", duration: 0 });
+  tl.set(el, { backgroundColor: "transparent" });
   //   tl.pause();
+  tl.eventCallback("onComplete", (...args) => {
+    gsap.set(el, { clearProps: "all" });
+    if (onComplete instanceof Function) {
+      onComplete(...args);
+    }
+  });
   return tl;
 };
 
@@ -43,4 +69,22 @@ const flattenBinaryDict = (dict) => {
     }
     return acc;
   }, {});
+};
+
+export const createByteDecodedTimeline = (byte) => {
+  const tl = gsap.timeline({
+    paused: true,
+    yoyo: 1,
+  });
+  tl.add(gsap.set(byte, { background: "red", color: "black" }, 0));
+  tl.add(gsap.to(byte, { scale: 2, duration: 0.25 }));
+  tl.add(
+    gsap.to(byte, {
+      scale: 1,
+      duration: 0.25,
+      background: "inherit",
+    }),
+  );
+  tl.timeScale(1.2);
+  return tl;
 };

@@ -9,53 +9,55 @@ import { AnimatePresence, motion } from "framer-motion";
 import useControlPad from "../../ControlPad/hooks/useControlPad";
 import FocusListManager from "../../ControlPad/FocusListManager";
 import FocusAttributeManager from "../../ControlPad/FocusAttributeManager";
+import useSaveFiles from "../../GameSave/hooks/useSaveFiles";
+import Player from "../Player";
 
 export default function SelectPlayer({
   currentPlayer,
   onSelectPlayer,
   show,
   onClose,
+  hide,
 }) {
   const [portal, setPortal] = useState(null);
 
   const selectPlayerRef = useRef(null);
 
-  const { setCurrentFocus, currentFocusRef, getFocusContext } = useControlPad(
-    "SelectPlayer",
-    {
-      up() {
-        const prev = focusManagerRef.current.getPrevious();
-        console.log("prev", prev);
-        setCurrentFocus(prev);
+  const { setCurrentFocus, currentFocusRef, getFocusContext, traverseScope } =
+    useControlPad(
+      "SelectPlayer",
+      {
+        up() {
+          const prev = focusManagerRef.current.getPrevious();
+          setCurrentFocus(prev);
+        },
+        down() {
+          const next = focusManagerRef.current.getNext();
+          setCurrentFocus(next);
+        },
+        right() {
+          const currentEl = focusManagerRef.current.activeEl;
+          if (currentEl && currentEl.classList.contains("save-file")) {
+            // get dropdown
+            const dropdownToggle = currentEl.querySelector(".dropdown-toggle");
+            setCurrentFocus(dropdownToggle);
+          }
+        },
+        left() {
+          const currentEl = focusManagerRef.current.activeEl;
+          if (currentEl && currentEl.classList.contains(".dropdown-toggle")) {
+            setCurrentFocus(currentEl.closest(".save-file"));
+          }
+        },
+        confirm() {
+          currentFocusRef.current.click();
+        },
+        cancel() {
+          hide();
+        },
       },
-      down() {
-        const next = focusManagerRef.current.getNext();
-        console.log("next", next);
-        setCurrentFocus(next);
-      },
-      right() {
-        const currentEl = focusManagerRef.current.activeEl;
-        if (currentEl && currentEl.classList.contains("save-file")) {
-          // get dropdown
-          const dropdownToggle = currentEl.querySelector(".dropdown-toggle");
-          console.log("set current focus, dropdown", dropdownToggle);
-          setCurrentFocus(dropdownToggle);
-        }
-      },
-      left() {
-        const currentEl = focusManagerRef.current.activeEl;
-        if (currentEl && currentEl.classList.contains(".dropdown-toggle")) {
-          setCurrentFocus(currentEl.closest(".save-file"));
-        }
-      },
-      confirm() {
-        console.log("click", currentFocusRef.current);
-        currentFocusRef.current.click();
-      },
-      cancel() {},
-    },
-    show && selectPlayerRef.current,
-  );
+      show && selectPlayerRef.current,
+    );
 
   const focusManagerRef = useRef(
     new FocusAttributeManager(selectPlayerRef, getFocusContext()),
@@ -66,20 +68,31 @@ export default function SelectPlayer({
     setPortal(el);
   };
 
-  const { createPlayer, saveFiles, hasSaves, removeSaveFile, savePlayer } =
-    useSave();
+  const { createPlayer, savePlayer } = useSave();
+
+  const { saveFiles, hasSaves, removeSaveFile } = useSaveFiles();
+
   const [showCreatePlayerModal, setShowCreatePlayerModal] = useState(false);
 
   const handleClickNewPlayer = (event) => {
     setShowCreatePlayerModal(true);
   };
+
+  /**
+   * @param {Player} player
+   */
   const handleCreateNewPlayer = (player) => {
     createPlayer(player);
+    player.setSaveCallback(savePlayer);
     onSelectPlayer(player);
   };
 
+  /**
+   * @param {Player} player
+   */
   const handleSelectPlayer = (player) => {
-    savePlayer(player);
+    player.setSaveCallback(savePlayer);
+    player.save();
     onSelectPlayer(player);
   };
 
@@ -90,13 +103,27 @@ export default function SelectPlayer({
     }
   };
 
+  const handleFirstFocus = () => {
+    if (!selectPlayerRef.current) return;
+    const next = focusManagerRef.current.getPrevious();
+    setCurrentFocus(next);
+  };
+
+  // useEffect(() => {
+  //   if (!show || !selectPlayerRef.current) return;
+  // }, [show, selectPlayerRef.current]);
+
   return (
     <div>
       <ScreenModal
         show={show}
-        style={{ top: "50%" }}
-        width="500px"
+        // style={{ top: "50%" }}
+        width="50cqw"
+        style={{
+          maxWidth: "550px",
+        }}
         onClose={handleCloseModal}
+        onShowAnimationComplete={handleFirstFocus}
         ref={ref}
       >
         <ScreenModal.Header>

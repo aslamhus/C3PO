@@ -81,10 +81,10 @@ export default React.forwardRef(function GameInput({ ...props }, ref) {
           ref={ref}
           autoComplete="off"
           className={error ? "error" : ""}
-          {...props}
           onKeyDown={handleKeyDown}
           onInvalid={handleInvalid}
           onBlur={handleBlur}
+          {...props}
         />
         <InputError error={error} />
       </div>

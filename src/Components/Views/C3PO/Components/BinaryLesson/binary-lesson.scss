@@ -1,0 +1,151 @@
+@use "@styles/_vars";
+
+.binary-lesson {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  // padding: 2cqw;
+  // height: 100%;
+
+  .slide {
+    // border: 1px dotted rgba(255, 0, 0, 0.344);
+    width: 100%;
+    overflow-y: scroll;
+    padding: 0;
+    height: 100%;
+  }
+  button {
+    font-size: 1cqw;
+  }
+}
+
+[class*="slide-"] {
+  position: relative;
+  // border: 2px solid blue;
+  align-content: center;
+  display: flex;
+  // gap: 1rem;
+  justify-content: center;
+  align-items: center;
+  font-size: 2cqw;
+  flex-wrap: wrap;
+  height: 100%;
+  .byte {
+    display: flex;
+  }
+  .bit {
+    position: relative;
+    display: inline-flex;
+    .bit-text {
+      display: block;
+    }
+    .bit-text.byte {
+      --1-color: #{vars.$tertiary-400};
+      --0-color: #{vars.$tertiary-100};
+      color: transparent;
+      margin: 0;
+    }
+  }
+  .bit-title,
+  .byte-title {
+    transform-origin: 50% 50%;
+    position: absolute;
+    opacity: 0;
+    bottom: 100%;
+    left: 50%;
+    font-size: 1.5cqw;
+    span {
+      color: transparent;
+    }
+  }
+  & [data-bit="0"] {
+    .bit-title {
+      margin-left: -70%;
+    }
+  }
+  & [data-bit="1"] {
+    .bit-title {
+      margin-left: 70%;
+    }
+  }
+}
+
+.eight-bits {
+  position: relative;
+  .byte {
+    font-size: 2.5cqw;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0cqw;
+    flex-wrap: nowrap;
+    transform-origin: 50% 50%;
+    .bit-container {
+      opacity: 0;
+    }
+    .bit {
+      position: relative;
+      display: inline-flex;
+      .energy-circle {
+        position: absolute;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        width: 100%;
+        height: 100%;
+        span {
+          background-color: rgba(255, 255, 255, 0.547);
+          width: 50%;
+          height: auto;
+          aspect-ratio: 1;
+          border-radius: 50%;
+        }
+
+        transform-origin: 50% 50%;
+      }
+    }
+    .transform-char {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      color: vars.$highlight-yellow;
+    }
+  }
+}
+
+.letters-become-words {
+  position: absolute;
+  display: flex;
+  flex-wrap: nowrap;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  transform: translateY(100%);
+}
+
+.bit-pulse {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  background: vars.$tertiary-100;
+  border-radius: 50%;
+  translate: -50% -50%;
+  scale: 5;
+  z-index: 99;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  opacity: 0;
+  transform-origin: center;
+  transition:
+    opacity 0.3s ease-out,
+    scale 0.3s ease-out;
+  @starting-style {
+    scale: 0;
+    opacity: 1;
+  }
+}

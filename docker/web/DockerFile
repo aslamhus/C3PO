@@ -1,0 +1,12 @@
+FROM php:apache
+# Install mysqli, pdo, pdo_mysql driver
+RUN docker-php-ext-install mysqli pdo pdo_mysql
+# Add PDO support
+
+# Add module rewrite
+RUN a2enmod rewrite
+# Add header commands for .htaccess
+RUN a2enmod headers
+
+# Add composer
+COPY --from=composer/composer:latest-bin /composer /usr/bin/composer

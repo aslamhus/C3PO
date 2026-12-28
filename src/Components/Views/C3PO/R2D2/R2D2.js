@@ -1,11 +1,29 @@
-import React from 'react';
-import R2D2Tiny from '@images/R2D2-tiny.png';
-import './r2d2.css';
+import React, { useMemo } from "react";
+import xs from "@images/R2D2-tiny-color.png";
+import md from "@images/R2D2-color.png";
+import "./r2d2.scss";
+import classNames from "classnames";
 
-export default function R2D2({}) {
+const srcSet = {
+  xs,
+  md,
+};
+
+export default React.forwardRef(function R2D2(
+  { size = "xs", isBeeping = false },
+  ref,
+) {
+  const r2ClassName = classNames("R2D2", {
+    "is-beeping": isBeeping,
+  });
+  const src = useMemo(() => {
+    return srcSet[size];
+  }, [size]);
+
   return (
-    <div className="R2D2">
-      <img src={R2D2Tiny} alt="R2D2" />
+    <div ref={ref} className={r2ClassName}>
+      <img src={src} alt="R2D2" />
+      <div className="indicator"></div>
     </div>
   );
-}
+});

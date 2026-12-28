@@ -1,16 +1,16 @@
 import React from "react";
-import "./control-strip-group.css";
+import "./control-strip-group.scss";
 
 export default function ControlStripGroup({ className, children, ...props }) {
   const { padding, ...style } = props?.style || {};
   return (
     <div className="control-strip-group " style={style}>
-      <SmallPanel className="shadow"></SmallPanel>
-      <div className="large-panel panel shadow">
+      {/* <SmallPanel className="shadow"></SmallPanel> */}
+      <div className="large-panel panel ">
         <div className="panel-bg">
           {/* <div className="control-button shadow"></div> */}
           <div
-            className="control-strip-info-screen shadow"
+            className="control-strip-info-screen "
             style={{
               padding,
             }}
@@ -19,7 +19,7 @@ export default function ControlStripGroup({ className, children, ...props }) {
           </div>
         </div>
       </div>
-      <SmallPanel className="shadow"></SmallPanel>
+      {/* <SmallPanel className="shadow"></SmallPanel> */}
     </div>
   );
 }

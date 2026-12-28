@@ -12,16 +12,16 @@ export const createFretTimeline = (bodyParts) => {
   const tl = gsap.timeline();
   // set initial position
   // prepare (down)
-  tl.set(leftShoulder.mainArm, { x: "-5px", y: "10px" });
   tl.set(leftShoulder.arm, {
-    x: "5px",
-    y: "-10px",
+    x: "4.26%",
+    y: "-11.59%",
   });
+  tl.set(leftShoulder.mainArm, { x: "-9%", y: "21.86%" });
 
   const prepareDuration = 0.3;
   tl.to(body, { y: "0", duration: prepareDuration }, 0);
-  tl.to(leftEyeBall, { y: "10%", x: "10%", duration: prepareDuration }, 0);
-  tl.to(rightEyeBall, { y: "10%", x: "10%", duration: prepareDuration }, 0);
+  tl.to(leftEyeBall, { y: "5%", x: "15%", duration: prepareDuration }, 0);
+  tl.to(rightEyeBall, { y: "5%", x: "15%", duration: prepareDuration }, 0);
   // tl.to(torso, { scaleY: 0.9, duration: prepareDuration }, 0);
   tl.to(leftLeg, { rotate: "0", y: "0", duration: prepareDuration }, 0);
   tl.to(rightLeg, { rotate: "0", y: "0", duration: prepareDuration }, 0);
@@ -43,12 +43,12 @@ export const createFretTimeline = (bodyParts) => {
   );
   tl.to(
     rightShoulder.arm,
-    { rotate: "-28deg", duration: prepareDuration, x: "-6px", y: "-5px" },
+    { rotate: "-28deg", duration: prepareDuration, x: "-4.26%", y: "-4.11%" },
     0,
   );
   tl.to(
     rightShoulder.forearm,
-    { rotate: "80deg", duration: prepareDuration, x: "-1px", y: "2px" },
+    { rotate: "80deg", duration: prepareDuration, x: "-1.23%", y: "2.61%" },
     0,
   );
 

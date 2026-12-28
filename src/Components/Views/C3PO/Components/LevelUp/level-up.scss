@@ -1,0 +1,223 @@
+@use "@styles/_vars";
+.level-up {
+  top: 0;
+  left: 0;
+  z-index: 9;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  height: 100%;
+  background: black;
+}
+
+.level-up-modal .screen-modal-wrapper .screen-modal-container {
+  background: transparent;
+  border: none;
+}
+
+.level-up {
+  h1 {
+    margin: 2cqw;
+
+    font-family: var(--star-wars-font);
+    color: vars.$highlight-yellow;
+    transform-origin: 50% 50%;
+    font-size: 3.5cqw;
+    // transition: flex-basis 0.3s ease;
+    // flex-basis: 0;
+    // flex-shrink: 1;
+    // @starting-style {
+    //   flex-basis: 0.000001px;
+    // }
+    span {
+      display: inline-block;
+      padding: 0 0.015em;
+      background:
+        linear-gradient(110deg, transparent 40%, #fff 50%, transparent 60%) 200%
+          0 / 300% 100% no-repeat,
+        linear-gradient(#fff6b0 20%, #ffc400 55%, #ff6a00 85%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      filter: drop-shadow(0 6px 0 #7a2500)
+        drop-shadow(0 0 18px rgba(255, 170, 0, 0.6));
+    }
+  }
+  .level-up-report {
+    text-align: center;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    .stats {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      width: 65%;
+      gap: 1rem;
+      .report-stat {
+        position: relative;
+        width: 100%;
+        display: flex;
+        justify-content: space-between;
+        opacity: 0;
+        font-size: 1.5cqw;
+        gap: 0.5rem;
+        &.had-incorrect-guesses {
+          color: vars.$danger-100;
+        }
+        &.stat-new-record {
+          color: vars.$tertiary-100;
+        }
+        .stat-title {
+          flex-wrap: nowrap;
+          flex-shrink: 0;
+        }
+        .stat-ellipsis {
+          width: 100%;
+          position: relative;
+          top: -6px;
+          flex-grow: 1;
+          border-bottom: 0.25cqw dotted vars.$primary-400;
+        }
+        .stat-value {
+          text-align: right;
+        }
+
+        .new-record {
+          position: absolute;
+          font-size: 0.8em;
+          top: 0;
+          left: 0;
+          &.score-text {
+          }
+        }
+      }
+    }
+  }
+  .get-equipped {
+    display: flex;
+    flex-wrap: wrap;
+    flex-direction: column;
+    justify-content: flex-start;
+    align-items: center;
+    padding: 2cqh 0;
+    min-height: 30cqh;
+    // transition: flex-basis 0.3s ease;
+    // flex-basis: 50%;
+    // @starting-style {
+    //   flex-basis: 0.000001px;
+    // }
+    width: 100%;
+    h4 {
+      // font-family: var(--star-wars-font);
+    }
+    .bonuses {
+      margin-top: 1rem;
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      position: relative;
+      gap: 2cqw;
+      min-height: 7.5cqh;
+      // background: red;
+
+      .bonus-background {
+        opacity: 1;
+        transform-origin: 50% 50%;
+        position: absolute;
+        top: 50%;
+        left: 0;
+        transform: translateY(-50%);
+        --gradient-color: rgba(0, 0, 255, 0.645);
+        background: linear-gradient(
+          180deg,
+          transparent 0%,
+          var(--gradient-color) 40%,
+          vars.$primary-100 50%,
+          vars.$primary-100 50%,
+          var(--gradient-color) 60%,
+          transparent 100%
+        );
+        height: 100%;
+        width: 100%;
+        @starting-style {
+          opacity: 0;
+          transform: translateY(-50%);
+        }
+
+        transition: all 0.3s ease;
+      }
+
+      .power-up {
+        pointer-events: none;
+        width: 5cqi;
+        height: 5cqi;
+      }
+    }
+    .bonus-titles {
+      margin: 2cqw;
+      display: flex;
+      flex-direction: column;
+      gap: 0.25cqw;
+      font-style: italic;
+    }
+  }
+  .next-level-continue-button {
+    margin: 0;
+    // transition: flex-basis 0.3s ease;
+    // flex-basis: 1%;
+    // @starting-style {
+    //   flex-basis: 0.000001px;
+    // }
+  }
+}
+
+@keyframes new-record {
+  from {
+    transform: translate(0, 0);
+    opacity: 0;
+  }
+  from {
+    transform: translate(0, -100%);
+    opacity: 1;
+  }
+}
+
+.level-up {
+  padding: 5cqh 0;
+  h1 {
+    flex-grow: 0;
+    flex-basis: 1%;
+    flex-grow: 0;
+    flex-shrink: 1;
+  }
+  .level-up-report {
+    flex-basis: 50%;
+  }
+  .stats {
+  }
+  .get-equipped {
+  }
+  .continue-container {
+    flex-basis: 1%;
+    flex-grow: 0.01;
+  }
+}
+
+.animate-flex {
+  flex-grow: 1;
+  flex-basis: 50%;
+  transition:
+    flex-basis 0.3s ease,
+    flex-grow 0.3s ease;
+  @starting-style {
+    flex-basis: 0.000001%;
+    flex-grow: 0;
+  }
+}

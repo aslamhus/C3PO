@@ -1,26 +1,44 @@
-import React, { useContext, useRef, useEffect, useState } from "react";
+import React, { useRef, useEffect, useState } from "react";
 
 import { SpeechBubbleContext } from "./context/context";
 import { actions } from "./context/Reducer";
 import { useTypeText } from "./TypeText/useTypeText";
-import C3POAnimate from "../Views/C3PO/C3POAnimate";
 
 /**
- * @typedef {Object} c3poAnimateRef
- * @property {C3POAnimate} current
+ * @typedef {Object} Props
+ * @property {Function} getAnimator
  *
- * @param {c3poAnimateRef} c3poAnimateRef
- * @returns
+ * @param {Props}
  */
-export const useSpeak = (c3poAnimateRef) => {
-  const [state, dispatch] = React.useContext(SpeechBubbleContext);
+export const useSpeak = ({ getAnimator, onAfterSpeak, onTapToContinue }) => {
+  const [state, dispatch, speechBubbleAnchorRef, offsetRef] =
+    React.useContext(SpeechBubbleContext);
+  const currentSpeakerRef = useRef();
+  const { isSpeaking, show } = state;
   const {
     state: { isTypingComplete },
     setIsTyping,
   } = useTypeText();
+  const [currentSpeaker, _setCurrentSpeaker] = useState(null);
   const [tapCount, _setTapCount] = useState(0);
   const isSpeakingRef = useRef(false);
   const tapCountRef = useRef(0);
+  const tapTotalRef = useRef(1);
+  const resolverRef = useRef(null);
+
+  const setSpeechBubbleAnchor = (el) => {
+    speechBubbleAnchorRef.current = el;
+  };
+
+  const setCurrentSpeaker = (speaker) => {
+    currentSpeakerRef.current = speaker;
+    _setCurrentSpeaker(speaker);
+  };
+  // const setCurrentSpeaker = (speaker) => {
+  //   currentSpeakerRef.current = speaker;
+  //   dispatch({ type: actions.setCurrentSpeaker, payload: speaker });
+  // };
+  const getSpeechBubbleAnchor = () => speechBubbleAnchorRef.current;
   const setIsSpeaking = (value) => {
     isSpeakingRef.current = value;
     dispatch({ type: actions.setIsSpeaking, payload: value });
@@ -33,15 +51,19 @@ export const useSpeak = (c3poAnimateRef) => {
 
   const handleTypingComplete = () => {
     setIsSpeaking(false);
+
+    handleAfterSpeak();
     // set tap count to 1
     setTapCount(1);
     if (state.tapToContinue) {
       setShowTapToContinue(true);
+    } else {
+      resolveSpeak();
     }
-    c3poAnimateRef.current.stopSpeaking();
   };
 
-  const handleBeforeSpeak = (tapToContinue) => {
+  const handleBeforeSpeak = (tapToContinue, speaker) => {
+    setCurrentSpeaker(speaker);
     setIsSpeaking(true);
     // wait for user to tap to continue
     setTapToContinue(tapToContinue);
@@ -50,14 +72,34 @@ export const useSpeak = (c3poAnimateRef) => {
     setTapCount(0);
   };
 
+  const handleAfterSpeak = () => {
+    // Note: normally after speak fires after isSpeaking is set to false
+    // nowever, after speak may acts as a cleanup function if there has been an error
+    // in that case we need to set is speaking to false
+    // console.log("after speak -> stop speaking next");
+
+    const animator = getAnimator();
+    if (animator) {
+      if (currentSpeakerRef.current === animator.getSpeaker()) {
+        animator.stopSpeaking();
+      }
+    }
+    setCurrentSpeaker(null);
+    setIsSpeaking(false);
+    if (onAfterSpeak instanceof Function) {
+      onAfterSpeak();
+    }
+  };
+
   const handleTaps = () => {
     document.body.style.cursor = "";
     // increment tap count
     setTapCount(tapCountRef.current + 1);
+    // fast forward after one tap,
+    // (the typing animationg is completed and C3PO stops speaking)
     if (tapCountRef.current === 1) {
       setIsTyping(false);
       setIsSpeaking(false);
-      // complete the type text animation
     }
     if (tapCountRef.current > 1) {
       setTapToContinue(false);
@@ -67,87 +109,115 @@ export const useSpeak = (c3poAnimateRef) => {
   };
 
   /**
-   * Speak
-
+   * Handle tap to continue (click anywhere on the screen)
+   * we must define the handleTapToContinue function within the speak scope
+   * in order to resolve the promise and remove the event listener
    *
-   * @param {string} words
+   * When the user clicks the screen, the type text animation will complete
+   * When the user clicks again, the speech bubble will disappear
+   * (and the promise will resolve)
+   * @param {*} event
+   */
+  const handletapToContinue = (event) => {
+    event.preventDefault();
+    let taps = handleTaps();
+    if (taps >= tapTotalRef.current) {
+      document.removeEventListener("click", handletapToContinue);
+      resolveSpeak(true);
+      if (onTapToContinue instanceof Function) {
+        onTapToContinue();
+      }
+    }
+  };
+
+  const handleError = (error) => {
+    console.error(error);
+    handleAfterSpeak();
+  };
+
+  const resolveSpeak = (value) => {
+    if (resolverRef.current) {
+      resolverRef.current(value);
+    }
+  };
+  /**
+   * Speak
+   *
+   * Sets the speech. The rest is up to useSpeechBubble to display the text.
+   * @param {string} speech
    * @param {Number} options
+   * @param {Object} animatorArgs optional
    * @returns
    */
-  const speak = (words, options = { wait: 0, tapToContinue: true }) => {
-    dispatch({ type: actions.speak, payload: words });
-    if (c3poAnimateRef?.current) {
-      c3poAnimateRef.current.speak();
-    }
+  const speak = async (
+    speech,
+    options = { wait: 0, tapToContinue: true },
+    animatorArgs = {},
+  ) => {
+    resolveSpeak();
+    return new Promise((resolve, reject) => {
+      resolverRef.current = resolve;
 
-    handleBeforeSpeak(options.tapToContinue);
-    if (options.tapToContinue) {
-      return new Promise((resolve) => {
+      dispatch({ type: actions.speak, payload: speech });
+      const animator = getAnimator();
+      handleBeforeSpeak(options.tapToContinue, animator.getSpeaker());
+      if (animator) {
+        animator.speak(animatorArgs);
+      } else {
+        throw new Error("Failed to speak - c3po ref was empty");
+      }
+      if (options.tapToContinue) {
+        // console.log("waiting for a tap to continue");
+        tapTotalRef.current = 2;
+        document.addEventListener("click", handletapToContinue);
+      } else if (options.wait) {
+        tapTotalRef.current = 1;
+        document.addEventListener("click", handletapToContinue);
         /**
-         * Handle tap to continue (click anywhere on the screen)
-         * we must define the handleTapToContinue function within the speak scope
-         * in order to resolve the promise and remove the event listener
+         * In this instance, we are waiting for a certain amount of time.
+         * This is sometimes used when we want ask a question, and wait for the user to respond.
          *
-         * When the user clicks the screen, the type text animation will complete
-         * When the user clicks again, the speech bubble will disappear
-         * (and the promise will resolve)
-         * @param {*} event
+         * Here we can tap to continue, but not to resolve the promise.
          */
-        const handletapToContinue = (event) => {
-          event.preventDefault();
-          let taps = handleTaps();
-          if (taps >= 2) {
-            document.removeEventListener("click", handletapToContinue);
-            resolve(true);
-          }
-        };
-        document.addEventListener("click", handletapToContinue);
-      });
-    } else if (options.wait) {
-      // console.log("waiting for a certain amount of time");
-      /**
-       * In this instance, we are waiting for a certain amount of time.
-       * This is sometimes used when we want ask a question, and wait for the user to respond.
-       *
-       * Here we can tap to continue, but not to resolve the promise.
-       */
 
-      return new Promise((resolve) => {
-        const handletapToContinue = (event) => {
-          event.preventDefault();
-          let taps = handleTaps();
-          if (taps >= 1) {
-            document.removeEventListener("click", handletapToContinue);
-          }
-        };
-        document.addEventListener("click", handletapToContinue);
         // resolve after wait duration
         const delay = state.showAnimationDuration;
         setTimeout(
           () => {
-            // resolver(true);
             resolve(true);
           },
           delay * 1000 + 500 + options.wait * 1000,
         );
-      });
-    } else {
-      // console.log("waiting for c3po to stop speaking");
-      // wait until c3po is not speaking
-      return new Promise((resolve) => {
-        const interval = setInterval(() => {
-          if (isSpeakingRef.current == false) {
-            clearInterval(interval);
-            resolve(true);
-          }
-        }, 500);
-      });
+      } else {
+        // wait until c3po is not speaking
+        // console.log("wait unti c3po is not speaking");
+        tapTotalRef.current = 2;
+        document.addEventListener("click", handletapToContinue);
+        // const interval = setInterval(() => {
+        //   if (isSpeakingRef.current == false) {
+        //     clearInterval(interval);
+        //     resolve(true);
+
+        //     document.removeEventListener("click", handletapToContinue);
+        //   }
+        // }, 500);
+      }
+    }).catch(handleError);
+  };
+  const setOffset = ({ x, y }) => {
+    if (x === undefined || y === undefined) {
+      throw new Error(
+        "Invalid offset for speech bubble : " + JSON.stringify(offset),
+      );
     }
-    return;
+    offsetRef.current = { x, y };
+    dispatch({ type: actions.setOffset, payload: { x, y } });
   };
 
   const dismissSpeechBubble = () => {
     dispatch({ type: actions.show, payload: false });
+    dispatch({ type: actions.speak, payload: "" });
+    // dispatch({ type, payload: "" });
     return new Promise((resolve) => {
       const delay = state.showAnimationDuration;
       setTimeout(() => {
@@ -167,5 +237,19 @@ export const useSpeak = (c3poAnimateRef) => {
       handleTypingComplete();
     }
   }, [isTypingComplete]);
-  return { speak, dismissSpeechBubble, isSpeakingRef, state };
+
+  useEffect(() => {
+    // console.log("isSpeaking useEffect -> ", isSpeaking);
+    if (!show) return;
+  }, [isSpeaking]);
+
+  return {
+    speak,
+    dismissSpeechBubble,
+    isSpeakingRef,
+    state,
+    setSpeechBubbleAnchor,
+    getSpeechBubbleAnchor,
+    setOffset,
+  };
 };

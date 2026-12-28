@@ -8,8 +8,11 @@ import { AnimatePresence } from "framer-motion";
 import { useGame } from "../hooks/useGame";
 import { GAME_STAGE_VIEWS } from "./Reducer";
 import { GAME_STAGE_EVENTS } from "./events";
-import "./game-stage.scss";
 import classNames from "classnames";
+
+import "./game-stage.scss";
+import Game from "../GamePlayer/Game";
+import C3POApp from "../Views/C3PO/C3POApp";
 
 /**
  * A note about GameStage bounds.
@@ -26,17 +29,22 @@ export default function GameStage({ children, isMobile }) {
       state: { showLoader, stageView, constraints, blur },
       loadGameStage,
       setGameStageView,
+      gameStageRef,
+      toggleShowLoader,
     },
     control: {
       state: { gameStart },
       beginGame,
     },
+    sound,
   } = useGame();
-  const ref = useRef();
+
   const gameStageClassName = classNames("game-stage", {
     "game-stage-blur": blur,
   });
+
   const assignPixelFormat = (value) => (isNaN(value) ? value : `${value}px`);
+
   const applyConstraints = () => {
     const { x, y } = constraints;
     // append "px" to value if no format present
@@ -52,6 +60,11 @@ export default function GameStage({ children, isMobile }) {
     };
     return constraintValues;
   };
+
+  const onPressGameStart = async (game, player) => {
+    beginGame();
+  };
+
   useEffect(() => {
     if (gameStart) {
       setGameStageView(GAME_STAGE_VIEWS.c3po);
@@ -59,9 +72,10 @@ export default function GameStage({ children, isMobile }) {
       setGameStageView(GAME_STAGE_VIEWS.startScreen);
     }
   }, [gameStart]);
+
   useEffect(() => {
-    loadGameStage(ref);
-  }, []);
+    loadGameStage();
+  }, [gameStageRef.current]);
   /**
    * Fire event, 'updateconstraints'
    * This fires after the render.
@@ -75,33 +89,31 @@ export default function GameStage({ children, isMobile }) {
       }),
     );
   }, [constraints]);
+
   return (
-    <div className={gameStageClassName} ref={ref}>
+    <div className={gameStageClassName} ref={gameStageRef}>
       <div
         className="game-stage-constraints"
         style={applyConstraints(constraints)}
       ></div>
-      {showLoader && <StarWarsLoader />}
       <div className="game-stage-container">
-        {stageView == "startScreen" && (
-          <AnimatePresence>
-            <GameStartScreen
-              onPressGameStart={() => {
-                beginGame();
-              }}
-              isMobile={isMobile}
-            />
-          </AnimatePresence>
-        )}
-        <AnimatePresence>
+        <>
+          {stageView == "startScreen" && (
+            <AnimatePresence>
+              <GameStartScreen
+                onPressGameStart={onPressGameStart}
+                isMobile={isMobile}
+                showLoader={showLoader}
+              />
+            </AnimatePresence>
+          )}
+
           {stageView == "c3po" && (
             <C3POProvider>
-              <SpeechBubbleProvider>
-                <C3PO isMobile={isMobile}></C3PO>
-              </SpeechBubbleProvider>
+              <C3POApp isMobile={isMobile} />
             </C3POProvider>
           )}
-        </AnimatePresence>
+        </>
       </div>
       {children}
     </div>

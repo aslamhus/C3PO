@@ -5,12 +5,21 @@ import "./body.scss";
 import "./movements.css";
 import bodyPartImagesColor from "./body-part-images-color.js";
 import classNames from "classnames";
+import { C3POFeeling } from "../animations/feelings/feelings.js";
 
 const Body = React.forwardRef((props, ref) => {
-  const { children, style, isSpeaking, className, ...otherProps } = props;
-  const bodyClassName = classNames("body-container", className);
+  const { children, style, isSpeaking, className, energy, ...otherProps } =
+    props;
+
+  const bodyClassNames = classNames("body-container", className, {
+    faint: C3POFeeling.faint(energy),
+    dazed: C3POFeeling.dazed(energy),
+    ["near-death"]: C3POFeeling["near-death"](energy),
+    ["game-over"]: energy <= 0,
+  });
+
   return (
-    <div className={bodyClassName} style={style} {...otherProps}>
+    <div className={bodyClassNames} style={style} {...otherProps}>
       {children}
       <div
         ref={ref}

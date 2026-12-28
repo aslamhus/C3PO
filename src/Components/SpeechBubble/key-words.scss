@@ -1,4 +1,7 @@
-span.player {
+@use "@styles/_vars";
+
+span.player,
+span.keyword {
   color: red;
 }
 
@@ -7,10 +10,30 @@ span.battery {
   border: 2px solid purple;
   border-width: 0;
   border-bottom-width: 2px;
+  animation: battery-key-word 1s ease infinite alternate;
 }
 span.tatooine {
-  color: gold;
+  color: rgb(232, 201, 22);
+}
+span.kashyyyk {
+  color: rgb(165, 93, 42);
+}
+span.place-name {
+  color: purple;
 }
 span.R2D2-key-word {
   color: blue;
+}
+
+span.binary {
+  color: green;
+}
+
+@keyframes battery-key-word {
+  from {
+    color: purple;
+  }
+  to {
+    color: rgb(199, 1, 199);
+  }
 }

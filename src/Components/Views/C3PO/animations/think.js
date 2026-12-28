@@ -15,13 +15,13 @@ export const createThinkTimeline = (bodyParts, options) => {
   thinkTimeline.to(leftShoulder.joint, { rotate: "5deg", duration: 0.1 }, 0);
   thinkTimeline.to(
     leftShoulder.arm,
-    { rotate: "-20deg", y: "-12px", scale: 0.9, duration },
+    { rotate: "-20deg", y: "0", scale: 0.9, duration },
     0,
   );
 
   thinkTimeline.to(
     leftShoulder.mainArm,
-    { scale: 1, x: "-10px", y: "-20px", duration: 0 },
+    { scale: 1, x: "-5%", y: "-15%", duration: 0 },
     0,
   );
 
@@ -31,27 +31,39 @@ export const createThinkTimeline = (bodyParts, options) => {
     0,
   );
   thinkTimeline.addLabel("leftShouldEnd", ">");
-  thinkTimeline.to(rightShoulder.joint, { rotate: "-30deg" }, 0);
+  /** right shoulder joint change */
+  thinkTimeline.to(
+    rightShoulder.joint,
+    { rotate: "-20deg", x: "-5%", y: "-4%" },
+    0,
+  );
   /** RIGHT FOREARM CHANGE */
   thinkTimeline.to(
     rightShoulder.forearm,
-    { left: "42%", bottom: "-8%", x: "-10px", y: "-5px" },
+    {
+      left: "42%",
+      bottom: "-8%",
+      x: "-12.7%",
+      y: "-6.7%",
+      rotate: "30deg",
+      scaleX: "0.8",
+    },
     0,
   );
   thinkTimeline.to(rightShoulder.mainArm, { rotate: "21deg" }, 0);
 
   thinkTimeline.to(
     rightShoulder.arm,
-    { rotate: "-50deg", x: "20px", scale: 1.2 },
+    { rotate: "-50deg", x: "16.3%", scale: 1.2 },
     0,
   );
   thinkTimeline.to(
     rightShoulder.mainArm,
-    { rotate: "30deg", y: "-10px", x: "-15px" },
+    { rotate: "28deg", x: "-18%", y: "-20.5%" },
     0,
   );
-  thinkTimeline.to(rightShoulder.forearm, { rotate: "50deg" }, 0);
-  thinkTimeline.to(rightShoulder.hand, { scale: 0.8, x: "5px", y: "5px" }, 0);
+  // translate(-18%, -20.5%) rotate(28deg)
+  thinkTimeline.to(rightShoulder.hand, { scale: 0.8, x: "6%", y: "6.5%" }, 0);
   thinkTimeline.addLabel("raiseArm", ">");
   /** head scratch */
   const headScratchTimeline = gsap.timeline({ yoyo: true, repeat: -1 }, 0);

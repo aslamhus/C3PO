@@ -23,10 +23,10 @@
 .tatooine-foreground {
   z-index: 2;
 }
-.tatooine-bg-container{
-  transition:filter 2s ease-out;
+.tatooine-bg-container {
+  transition: filter 2s ease-out;
 }
-.tatooine-bg-container.energy-level-full {
+/* .tatooine-bg-container.energy-level-full {
   filter:grayscale(0%);
 }
 .tatooine-bg-container.energy-level-high {
@@ -41,4 +41,4 @@
 }
 .tatooine-bg-container.energy-level-danger {
   filter:grayscale(80%);
-}
+} */

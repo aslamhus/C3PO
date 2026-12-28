@@ -1,6 +1,6 @@
 import React, { useEffect, useReducer, useRef } from "react";
 import { GameSaveContext } from "./context";
-import { initialState, reducer, SAVE_ACTIONS } from "./Reducer";
+// import { initialState, reducer, SAVE_ACTIONS } from "./_Reducer";
 import SaveManager from "../SaveManager";
 import { STORAGE_ITEM } from "../hooks/useSave";
 
@@ -10,7 +10,7 @@ import { STORAGE_ITEM } from "../hooks/useSave";
  */
 
 export default function GameSaveContextProvider({ children }) {
-  const [state, dispatch] = useReducer(reducer, initialState);
+  // const [state, dispatch] = useReducer(reducer, initialState);
 
   /**
    * @type {saveManagerRef} saveManagerRef
@@ -31,11 +31,9 @@ export default function GameSaveContextProvider({ children }) {
    * Set/replace the save data from local storage and/or database
    */
   const fetchSaveData = async () => {
-    saveManagerRef.current = SaveManager.fromObject(getLocalStorageSaveData());
-    dispatch({
-      type: SAVE_ACTIONS.setSaveFiles,
-      payload: saveManagerRef.current.getSaveFiles(),
-    });
+    const localStorageSaves = SaveManager.fromObject(getLocalStorageSaveData());
+    saveManagerRef.current.saveFiles = localStorageSaves.getSaveFiles();
+    console.log("saveFiles", saveManagerRef.current.getSaveFiles());
   };
 
   useEffect(() => {
@@ -43,7 +41,7 @@ export default function GameSaveContextProvider({ children }) {
   }, []);
 
   return (
-    <GameSaveContext.Provider value={[state, dispatch, saveManagerRef]}>
+    <GameSaveContext.Provider value={[saveManagerRef]}>
       {children}
     </GameSaveContext.Provider>
   );

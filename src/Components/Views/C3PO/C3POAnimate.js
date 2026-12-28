@@ -1,8 +1,8 @@
 import gsap from "gsap";
 import { speed } from "@config";
 import { getBoundsRelativeToParent } from "../../GameStage/utils";
-import C3POActionTimeline from "./C3POActionTimeline";
-import { createSand } from "./elements/sand/sand";
+import CharacterActionTimeline from "../../../Character/CharacterActionTimeline";
+import { animateSand } from "./elements/sand/sand-animation";
 import { createRestTimeline } from "./animations/rest";
 import { createThinkTimeline } from "./animations/think";
 import { createWaveTimeline } from "./animations/wave";
@@ -14,34 +14,20 @@ import { createBreatheTimeline } from "./Body/breathe";
 import { createDazedTimeline } from "./animations/dazed";
 import { createCollapseTimeline } from "./animations/collapse";
 import { v4 as uuidv4 } from "uuid";
+import { createHoldBatteryTimeline } from "./animations/hold-battery";
+import CharacterAnimate from "../../../Character/CharacterAnimate";
 
-class C3POAnimate {
+class C3POAnimate extends CharacterAnimate {
   /**
    *
    * @param {React.RefObject<HTMLElement>} bodyRef - body ref
    * @param {HTMLElement} constrainEl - the element to reference as C3PO's coordinate system.
+   * so that we can  etermine 3po's relative x position for walking
+   * @param {boolean} isMobile
    */
-  constructor(bodyRef, constrainEl, isMobile) {
-    this.constrainEl = constrainEl;
-    this.body = bodyRef.current;
-    this.isMobile = isMobile;
-    this.mainTimeline = new C3POActionTimeline({
-      onComplete: () => {
-        console.log("MAIN TIMELINE COMPLETE", this.mainTimeline.timeline);
-      },
-      onUpdate: () => {
-        const x = gsap.getProperty(this.body, "x");
-        // console.log("x", x);
-        // if (x <= parseInt(0)) {
-        //   debugger;
-        // }
-      },
-    });
+  constructor(bodyRef, getGameStage, isMobile) {
+    super(bodyRef, getGameStage, isMobile, "C3PO");
 
-    this.automonicTimeline = new C3POActionTimeline({ repeat: -1, yoyo: true });
-    this.x = 0;
-
-    this.y = 0;
     this.bodyParts = {
       body: {
         body: this.body,
@@ -100,32 +86,33 @@ class C3POAnimate {
    * @param {React.RefObject<HTMLElement>} bodyRef - body ref
    * @returns {Promise}
    */
-  reset(options = { duration: 1 * speed, ease: "slow" }) {
+  reset(options = { duration: 0.25 * speed, ease: "slow" }) {
     const { duration, ease } = options;
     return new Promise((resolve) => {
       this.automonicTimeline.clear();
       this.mainTimeline.clear();
-      const allBodyParts = this.getAllBodyParts();
-      console.info("reset");
-      // gsap.set(this.bodyParts.leftShoulder.mainArm, { x: 0, y: 0 });
-      gsap
-        .to(allBodyParts, {
-          rotate: "0deg",
-          filter: "",
-          scaleX: 1,
-          scaleY: 1,
-          delay: 0,
-          duration,
-          x: 0,
-          y: 0,
-          ease,
-        })
-        .then(() => {
-          // if (this.x != null && this.x != undefined) {
-          //   gsap.set(this.body, { x: this.x });
-          // }
-          resolve(true);
-        });
+      const allBodyParts = this.getAllBodyParts().filter(
+        (part) => part != this.body,
+      );
+      // console.info("reset");
+      const tl = gsap.timeline({
+        onComplete: resolve,
+        onInterrupt: resolve,
+      });
+      tl.to(allBodyParts, {
+        rotate: 0,
+        filter: "",
+        scaleX: 1,
+        scaleY: 1,
+        delay: 0,
+        duration,
+        x: 0,
+        y: 0,
+        ease,
+        overwrite: "auto",
+      })
+        .play()
+        .then(resolve);
     });
   }
 
@@ -140,33 +127,53 @@ class C3POAnimate {
    * @returns
    */
   collapse(playSound) {
-    this.mainTimeline.clear();
-    this.automonicTimeline.clear();
-    const tl = createCollapseTimeline(this.bodyParts, playSound);
-    this.mainTimeline.addAction(tl, "collapse");
-    return tl;
+    return new Promise((resolve) => {
+      this.mainTimeline.clear();
+      this.automonicTimeline.clear();
+      const tl = createCollapseTimeline(this.bodyParts, playSound, {
+        onInterrupt: resolve,
+        onComplete: resolve,
+      });
+      this.mainTimeline.addAction(tl, "collapse");
+      tl.then(resolve);
+    });
   }
 
   look(direction, duration) {
     const {
       head: { leftEyeBall, rightEyeBall },
     } = this.bodyParts;
-    duration = (duration ?? 1) * speed;
+    duration = (duration ?? 0.15) * speed;
     const tl = gsap.timeline();
     switch (direction) {
       case "right":
-        tl.to(leftEyeBall, { x: "2px", y: 0, duration }, 0);
-        tl.to(rightEyeBall, { x: "2px", y: 0, duration }, 0);
+        tl.to(leftEyeBall, { x: "28%", y: 0, duration }, 0);
+        tl.to(rightEyeBall, { x: "28%", y: 0, duration }, 0);
         break;
 
       case "left":
-        tl.to(leftEyeBall, { x: "-2px", y: 0, duration }, 0);
-        tl.to(rightEyeBall, { x: "-2px", y: 0, duration }, 0);
+        tl.to(leftEyeBall, { x: "-28%", y: 0, duration }, 0);
+        tl.to(rightEyeBall, { x: "-28%", y: 0, duration }, 0);
         break;
 
       case "straight":
         tl.to(leftEyeBall, { x: "0", y: 0, duration }, 0);
         tl.to(rightEyeBall, { x: "0", y: 0, duration }, 0);
+        break;
+
+      case "down":
+        tl.to(leftEyeBall, { x: "0", y: "10%", duration }, 0);
+        tl.to(rightEyeBall, { x: "0", y: "10%", duration }, 0);
+        break;
+
+      case "down left":
+        tl.to(leftEyeBall, { x: "-28%", y: "10%", duration }, 0);
+        tl.to(rightEyeBall, { x: "-28%", y: "10%", duration }, 0);
+        break;
+
+      case "down right":
+        tl.to(leftEyeBall, { x: "28%", y: "10%", duration }, 0);
+        tl.to(rightEyeBall, { x: "28%", y: "10%", duration }, 0);
         break;
     }
     return tl;
@@ -183,11 +190,15 @@ class C3POAnimate {
     }, []);
   }
 
-  async rest(duration = 0.5 * speed) {
+  async rest(duration = 0.45 * speed, restEyes = true) {
     this.mainTimeline.clear();
-    const restTimeline = createRestTimeline(this.bodyParts, {
-      duration,
-    });
+    const restTimeline = createRestTimeline(
+      this.bodyParts,
+      {
+        duration,
+      },
+      restEyes,
+    );
     this.mainTimeline.addAction(restTimeline, "rest");
     this.mainTimeline.play();
     return restTimeline;
@@ -218,81 +229,74 @@ class C3POAnimate {
     return proposeTl;
   }
 
-  // headScratch() {
-  //   // first check if c3po is proposing an idea
-  //   const { leftShoulder, rightShoulder } = this.bodyParts;
-  //   const headScratchTimeline = gsap.timeline({ yoyo: true, repeat: -1 }, 0);
-  //   headScratchTimeline.to(
-  //     rightShoulder.forearm,
-  //     { rotation: "+=1", duration: 0.5 },
-  //     0,
-  //   );
-  //   headScratchTimeline.to(
-  //     rightShoulder.hand,
-  //     { rotation: "+=2", duration: 0.5 },
-  //     0,
-  //   );
-  //   headScratchTimeline.to(
-  //     rightShoulder.forearm,
-  //     { rotation: "-=1", duration: 0.5 },
-  //     0.5,
-  //   );
-  //   headScratchTimeline.to(
-  //     rightShoulder.hand,
-  //     { rotation: "-=2", duration: 0.5 },
-  //     0.5,
-  //   );
-  //   headScratchTimeline.to(rightShoulder.hand, { opacity: 1, duration: 2 });
-  //   headScratchTimeline.play();
-  //   return headScratchTimeline;
-  // }
+  #override;
+  getBodyBoundingRect() {
+    return this.bodyParts.body.body.getBoundingClientRect();
+  }
+
+  /**
+   * About 9 steps for every 5% of the stage
+   * @param {*} xPercent
+   * @returns
+   */
+  calcStepsToWalk(xPercent) {
+    const steps = Math.ceil(xPercent * 100 * 0.275);
+    console.log("steps", steps);
+    return steps;
+  }
 
   /**
    * Walk from current with delta
    *
-   * @param {String|Number} xPosition - walk to position on game stage. Can
+   * @param {String|Number} xPercent - walk to position on game stage. Must be percent value, i.e. 0.1 for 10%
    */
-  async walk(xPosition, options = { steps: 7, duration: 2 * speed }) {
-    const bodyBounds = this.getBounds(this.body);
-    const distance = xPosition - bodyBounds.x - window.scrollX;
-    const totalDuration = options.duration || 2;
-    const steps = options.steps ?? 7;
-    // build timeline
-    const walkTimeline = gsap.timeline();
-    // walkTimeline.set(this.body, { x: bodyBounds.x });
-    for (let i = 1; i <= steps; i++) {
-      const x = distance / steps;
-      const duration = totalDuration / steps;
-      const isEven = i % 2 == 0;
+  async walk(stageXPercent, options = { steps: 7, duration: 2 * speed }) {
+    const translateXPercent = this.getWalkTranslateXPercent(stageXPercent);
+    const walkTimeline = this.getWalkTimeline();
+    // make sure c3po always walks an even number of steps
+    // so that he returns to the correct height
+    // if (steps % 2 > 0) {
+    //   steps + 1;
+    // }
+    const totalDuration = options.duration ?? 0;
+    let steps = options.steps ?? this.calcStepsToWalk(stageXPercent);
+    if (steps > 0 && totalDuration > 0) {
+      const startingY = gsap.getProperty(this.body, "y");
+      const stepY = ["-2.5%", "+2.5%"];
+      if (startingY == stepY[0]) {
+        stepY.reverse();
+      }
+      for (let i = 1; i <= steps; i++) {
+        const x = translateXPercent / steps;
+        const duration = totalDuration / steps;
+        const isEven = i % 2 == 0;
+
+        walkTimeline.to(this.body, {
+          x: `+=${x}%`,
+          // y: isEven ? "-=2.5%" : "+=2.5%",
+          y: isEven ? stepY[0] : stepY[1],
+          duration,
+          ease: true,
+        });
+      }
+    } else {
       walkTimeline.to(this.body, {
-        x: `+=${x}px`,
-        y: isEven ? "-20" : "+10",
-        duration,
+        x: `+=${translateXPercent}%`,
+        duration: totalDuration,
         ease: true,
-        onUpdate: () => {
-          this.x = gsap.getProperty(this.body, "x");
-        },
       });
     }
-    // walkTimeline.to(this.body, { x: xPosition, rotate: '0deg' });
     return walkTimeline.play();
   }
 
-  /**
-   * Walk to a position
-   *
-   * @param {*} x
-   * @param {*} options
-   * @returns
-   */
-  async walkTo(x, options = { steps: 7, duration: 2 * speed }) {
-    return this.walk(x - this.x ?? 0, options);
+  async jump(n, duration = 1) {
+    await this.walk(0, { steps: 9, duration: duration * speed });
   }
 
   breathe() {
-    const breatheTl = createBreatheTimeline(this.bodyParts);
-    this.automonicTimeline.addAction(breatheTl, "breathe");
-    this.automonicTimeline.play();
+    // const breatheTl = createBreatheTimeline(this.bodyParts);
+    // this.automonicTimeline.addAction(breatheTl, "breathe");
+    // this.automonicTimeline.play();
   }
 
   speak() {
@@ -318,9 +322,13 @@ class C3POAnimate {
         0,
       );
       speakTimeline.to(head, { scaleX: 0.975, duration: 0.2, yoyo: true }, 0.1);
-      speakTimeline.play();
-      this.mainTimeline.play();
+      // this.mainTimeline.play();
+      // console.log("SPEAK - C3PO Animate");
       this.mainTimeline.addAction(speakTimeline, "speak");
+      if (this.mainTimeline.timeline.paused) {
+        this.mainTimeline.play();
+      }
+      return speakTimeline.play();
     });
   }
 
@@ -363,18 +371,17 @@ class C3POAnimate {
           maxRadius: 0.8,
         }
       : {};
-    const sandEffect = createSand(options);
-    this.bodyParts.head.head.appendChild(sandEffect.canvas);
+    const sandAnimation = animateSand(options);
+    this.bodyParts.head.head.appendChild(sandAnimation.createCanvas());
+    sandAnimation.start();
     this.mainTimeline.clear();
     const onComplete = () => {
-      sandEffect.remove();
+      sandAnimation.destroy();
     };
     const removeSandTl = createRemoveSandTimeline(
       this.bodyParts,
-      {
-        duration,
-      },
-      sandEffect,
+      { duration },
+      sandAnimation,
     );
     removeSandTl.eventCallback("onComplete", onComplete);
     removeSandTl.eventCallback("onInterrupt", onComplete);
@@ -383,36 +390,25 @@ class C3POAnimate {
     return removeSandTl;
   }
 
-  fret() {
+  async holdBattery() {
+    // await this.rest(0);
+
     this.mainTimeline.pause();
     this.mainTimeline.clear();
 
+    const tl = createHoldBatteryTimeline(this.bodyParts);
+    tl.add(this.look("down", 0.25), 0.35);
+    this.mainTimeline.addAction(tl, "holdBattery");
+    return tl;
+  }
+
+  fret() {
+    this.mainTimeline.pause();
+    this.mainTimeline.clear();
     this.rest(0);
     const fretTl = createFretTimeline(this.bodyParts);
     this.mainTimeline.addAction(fretTl, "fret");
     return fretTl;
-  }
-
-  animate(bodyPart, options) {
-    if (!(bodyPart instanceof HTMLElement)) {
-      throw new Error("bodyPart must be instance of HTMLElement");
-    }
-    const { onComplete, duration, ...animateOptions } = options;
-    const tl = gsap.timeline();
-    tl.to(bodyPart, {
-      ...animateOptions,
-      onComplete,
-      duration: duration ?? 0,
-    });
-    if (duration > 0) {
-      this.mainTimeline.addAction(tl, "animate_" + uuidv4().slice(0, 5));
-    }
-    tl.play();
-    return tl;
-  }
-
-  getBounds(bodyPart) {
-    return getBoundsRelativeToParent(bodyPart, this.constrainEl);
   }
 }
 

@@ -1,3 +1,5 @@
+import InputScope from "./InputScope";
+
 export const tabWalk = (direction) => {
   if (direction != -1 && direction != 1)
     throw new Error("invalid tab direction");

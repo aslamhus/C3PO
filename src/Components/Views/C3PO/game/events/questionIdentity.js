@@ -25,7 +25,7 @@ export const questionIdentity = async (
     }),
   );
 
-  toggleControls(false);
+  await toggleControls(false);
   if (response == "Yes") {
     await c3po.rest();
     return true;

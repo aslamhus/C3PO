@@ -4,7 +4,7 @@ input {
   position: relative;
   color: vars.$primary-200;
   background: vars.$primary-800;
-  font-size: 1.25em;
+  font-size: clamp(16px, 1.25em, 18px);
   border: 1px solid vars.$primary-400;
   border-top-color: vars.$primary-100;
   padding: 0.45rem;
@@ -43,14 +43,32 @@ input.error {
 
 input[type="range"] {
   border: none;
-  color: red;
+  &:focus {
+    outline: none;
+    box-shadow: none;
+    &::-webkit-slider-thumb {
+      background: vars.$highlight-yellow;
+      border-color: white;
+    }
+    &::-webkit-slider-runnable-track {
+      background: vars.$primary-400;
+      border-color: vars.$primary-200;
+    }
+  }
   &::-webkit-slider-runnable-track {
-    color: yellow;
-
-    background: vars.$primary-900;
+    // color: yellow;
+    height: 20px;
+    background: vars.$primary-600;
+    border: 1px solid vars.$primary-400;
   }
   &::-webkit-slider-thumb {
     background: vars.$primary-200;
+    width: 2cqw;
+    position: relative;
+    top: 0.25cqw;
+
+    height: 100%;
+    // background: white;
   }
   &:active::-webkit-slider-thumb {
     background: vars.$highlight-yellow;

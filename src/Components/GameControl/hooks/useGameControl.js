@@ -2,6 +2,8 @@ import { useContext, useEffect } from "react";
 import { GameControlContext } from "../Context/context";
 import { GAME_CONTROL_ACTIONS } from "../Context/Reducer";
 import { characterToBinaryDict } from "../../ControlKeypad/binaryDict";
+import { getBoundsRelativeToParent } from "../../GameStage/utils";
+import useViewScreen from "./useViewScreenPortal";
 
 export const CONTROL_STRIP_TYPE = {
   PRIMARY: "PRIMARY",
@@ -18,18 +20,54 @@ const CONTROL_STRIP_ACTION = {
     GAME_CONTROL_ACTIONS.setTertiaryControlStripComponent,
 };
 export const useGameControl = () => {
-  const [state, dispatch] = useContext(GameControlContext);
+  const [state, dispatch, gameControlRef, toggleControlsStateRef] =
+    useContext(GameControlContext);
 
+  /**
+   * Show or hide the entire view screen (control keypad, view screen portal)
+   * @param {*} bool
+   * @returns
+   */
   const toggleViewScreen = (bool) =>
     dispatch({ type: GAME_CONTROL_ACTIONS.toggleViewScreen, payload: bool });
 
-  const toggleControls = (bool) =>
-    dispatch({ type: GAME_CONTROL_ACTIONS.toggleControls, payload: bool });
+  /**
+   * Show the control UI
+   * @param {*} bool
+   * @returns
+   */
+  const toggleControls = (bool = true) => {
+    if (toggleControlsStateRef.current == bool) return;
 
-  const toggleKeypad = (bool, options = { onPressChar: null }) => {
+    return new Promise((resolve) => {
+      dispatch({ type: GAME_CONTROL_ACTIONS.toggleControls, payload: bool });
+      toggleControlsStateRef.current = bool;
+      setTimeout(() => {
+        resolve();
+      }, [state.controlShowAnimationTime * 1000]);
+    });
+  };
+
+  /**
+   * If you want to remove the current presschar callback,
+   * you must pass { onPressChar: null } as the options parameter
+   * @param {*} bool
+   * @param {*} options = { onPressChar: Func }
+   */
+  const toggleKeypad = (bool, options = null) => {
     dispatch({
       type: GAME_CONTROL_ACTIONS.toggleKeypad,
       payload: [bool, options],
+    });
+  };
+
+  /**
+   * @param {Function|null} func
+   */
+  const setKeypadPressChar = (func) => {
+    dispatch({
+      type: GAME_CONTROL_ACTIONS.setKeypadPressChar,
+      payload: func,
     });
   };
 
@@ -65,6 +103,8 @@ export const useGameControl = () => {
     dispatch({ type: GAME_CONTROL_ACTIONS.setEnabledKeys, payload: keys });
   };
 
+  const enableKey = (key) => {};
+
   /**
    * Reset keypad to initial state
    * Enables all keys, re-enables keypad
@@ -95,6 +135,17 @@ export const useGameControl = () => {
     return keys;
   };
 
+  const getGameControl = () => gameControlRef.current;
+
+  const getPositionRelativeToGameControl = (el) => {
+    if (!el.closest(".game-control")) {
+      throw new Error(
+        `failed to get position of element relative to parent. Parent is not an ancestor of ${el.classList.toString()}`,
+      );
+    }
+    return getBoundsRelativeToParent(el, getGameControl());
+  };
+
   /**
    * Sets the control strip components
    *
@@ -119,14 +170,7 @@ export const useGameControl = () => {
       options,
     });
   };
-
-  const setCustomViewScreenComponents = (components) => {
-    if (!Array.isArray(components)) components = [components];
-    dispatch({
-      type: GAME_CONTROL_ACTIONS.setCustomViewScreenComponents,
-      payload: components,
-    });
-  };
+  // const viewScreen = useViewScreen({ state, dispatch });
 
   const addCustomViewScreenComponent = (component) => {
     dispatch({
@@ -147,8 +191,12 @@ export const useGameControl = () => {
     enableKeys,
     getKeys,
     disableKeypad,
-    setCustomViewScreenComponents,
+    setKeypadPressChar,
+    // setCustomViewScreenComponents,
     addCustomViewScreenComponent,
     resetKeypad,
+    getPositionRelativeToGameControl,
+    getGameControl,
+    gameControlRef,
   };
 };

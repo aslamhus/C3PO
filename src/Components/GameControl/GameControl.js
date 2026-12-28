@@ -9,6 +9,7 @@ import { useGame } from "../hooks/useGame";
 import OptionsMenu from "../GameOptions/Components/OptionsMenu/OptionsMenu";
 import "./game-control.css";
 import { CONTROL_STRIP_TYPE } from "./hooks/useGameControl";
+import ViewScreenPortalProvider from "./ViewScreen/Context/ViewScreenPortalProvider";
 
 /**
  * GameControl (THE HUD)
@@ -17,19 +18,20 @@ import { CONTROL_STRIP_TYPE } from "./hooks/useGameControl";
  */
 export default function GameControl({ children }) {
   const { stage, control } = useGame();
+  const { gameControlRef } = control;
 
-  const renderCustomViewScreenComponents = (components) => {
-    if (!components || components.length == 0) return null;
-    return components?.map((component, index) => {
-      return React.cloneElement(component, { key: index });
-    });
-  };
+  // const renderCustomViewScreenComponents = (components) => {
+  //   if (!components || components.length == 0) return null;
+  //   return components?.map((component, index) => {
+  //     return React.cloneElement(component, { key: index });
+  //   });
+  // };
 
-  useEffect(() => {
-    if (stage.state.loaded) {
-      control.setControlStripComponent(<Clock />, CONTROL_STRIP_TYPE.TERTIARY);
-    }
-  }, [stage.state.loaded]);
+  // useEffect(() => {
+  //   if (stage.state.loaded) {
+  //     control.setControlStripComponent(<Clock />, CONTROL_STRIP_TYPE.TERTIARY);
+  //   }
+  // }, [stage.state.loaded]);
 
   /**
    * Update game stage constraints when controls are toggled
@@ -50,10 +52,13 @@ export default function GameControl({ children }) {
       <OptionsMenu />
       <div
         className={`game-control-flex-wrap ${control.state?.controls ? " show" : " hide"}`}
+        style={{
+          "--control-show-animation-time": `${control.state.controlShowAnimationTime}s`,
+        }}
       >
         <div className={`game-control-container`}>
           <div className="game-control-edge"></div>
-          <div className="game-control">
+          <div className="game-control" ref={gameControlRef}>
             <div className="control-row">
               <ControlStripGroup className="shadow">
                 {/* TODO: add default static noise graphic when no component */}
@@ -65,12 +70,12 @@ export default function GameControl({ children }) {
               <Radar className="shadow" />
             </div>
             <ViewScreen on={control.state.viewScreen}>
-              {/* Custom view screen components */}
-              {renderCustomViewScreenComponents(
+              {/* {renderCustomViewScreenComponents(
                 control.state?.customViewScreenComponents,
-              )}
+              )} */}
+
               {/* Show Ask Question */}
-              {!control.state.showKeypad && <AskQuestion />}
+              {!control.state.showKeypad && <AskQuestion control={control} />}
               {/* Show Keypad */}
               <ControlKeypad
                 disabled={control.state.keypadDisabled}
@@ -78,7 +83,10 @@ export default function GameControl({ children }) {
                 // onLoad={keypad.renderMenuButtons}
                 charGroup={"lowercase"}
                 disabledKeys={control.state?.disabledKeys}
-                onPressChar={(char, binary) => {
+                onPressChar={(...args) => {
+                  /**
+                   * args: char, binary,event
+                   */
                   /**
                    * Any component can set the pressChar handler
                    * using the game control context when using the method
@@ -91,7 +99,9 @@ export default function GameControl({ children }) {
                    *
                    * Eventually this should be handled by ControlKeypad's context.
                    */
-                  control.state?.onPressChar(char, binary);
+                  if (control.state.onPressChar instanceof Function) {
+                    control.state?.onPressChar(...args);
+                  }
                 }}
               />
               {children}

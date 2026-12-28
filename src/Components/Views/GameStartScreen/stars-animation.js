@@ -1,32 +1,34 @@
-const createStars = (n, options = {}) => {
-  return Array.from({ length: n }).map(() => {
-    return {
-      ...star,
-      x: Math.random() * 1920,
-      y: Math.random() * 1080 * 3,
-
-      ...options,
-    };
-  });
-};
-
-const star = {
-  x: 50,
-  y: 50,
-  radius: 5,
-  color: "#f9f9f9df",
-  speed: 1,
-  draw(ctx) {
-    ctx.beginPath();
-    ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2, true);
-    ctx.closePath();
-    ctx.fillStyle = this.color;
-    ctx.fill();
-  },
-};
-export const beginAnimation = (canvas) => {
+export const animateStars = (canvas) => {
+  let animationFrame = null;
   const generalSpeed = 1;
   let frames = 0;
+
+  const createStars = (n, options = {}) => {
+    return Array.from({ length: n }).map(() => {
+      return {
+        ...star,
+        x: Math.random() * 1920,
+        y: Math.random() * 1080 * 3,
+
+        ...options,
+      };
+    });
+  };
+
+  const star = {
+    x: 50,
+    y: 50,
+    radius: 5,
+    color: "#f9f9f9df",
+    speed: 1,
+    draw(ctx) {
+      ctx.beginPath();
+      ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2, true);
+      ctx.closePath();
+      ctx.fillStyle = this.color;
+      ctx.fill();
+    },
+  };
   let stars = [
     // close
     ...createStars(250, {
@@ -55,6 +57,7 @@ export const beginAnimation = (canvas) => {
         star.color = "#f7ff01b4";
       }
       star.draw(ctx);
+      // console.log("drawing stars");
       star.color = originalColor;
       star.y += star.speed * generalSpeed;
       // star.radius += 0.01;
@@ -113,6 +116,13 @@ export const beginAnimation = (canvas) => {
     }
   };
 
+  const destroy = () => {
+    if (animationFrame) {
+      cancelAnimationFrame(animationFrame);
+    }
+    animationFrame = null;
+  };
+
   const draw = () => {
     const ctx = canvas.getContext("2d");
     ctx.globalCompositeOperation = "destination-over";
@@ -120,9 +130,13 @@ export const beginAnimation = (canvas) => {
     drawStars(ctx);
     drawComet(ctx, frames);
 
-    window.requestAnimationFrame(draw);
+    animationFrame = window.requestAnimationFrame(draw);
     frames++;
   };
 
-  window.requestAnimationFrame(draw);
+  const start = () => {
+    draw();
+  };
+
+  return { destroy, start };
 };

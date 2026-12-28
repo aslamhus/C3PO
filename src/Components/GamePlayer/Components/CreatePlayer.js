@@ -5,12 +5,47 @@ import GameInput from "../../UI/Inputs/GameInput";
 import GameButton from "../../UI/Buttons/GameButton";
 import InputError from "../../UI/Inputs/InputError/InputError";
 import { useGameSound } from "../../hooks/useGameSound";
+import useControlPad from "../../ControlPad/hooks/useControlPad";
+import FocusAttributeManager from "../../ControlPad/FocusAttributeManager";
 
 export default function CreatePlayer({ onCreate, onCancel, isCancelDisabled }) {
   const formRef = useRef();
 
   const { cueSoundFx, fx } = useGameSound();
   const [error, setError] = useState(null);
+
+  const { getFocusContext, setCurrentFocus, clickCurrentFocus } = useControlPad(
+    "CreatePlayer",
+    {
+      up() {
+        setCurrentFocus(focusManagerRef.current.getPrevious());
+      },
+      down() {
+        setCurrentFocus(focusManagerRef.current.getNext());
+      },
+      left() {
+        setCurrentFocus(focusManagerRef.current.getPrevious());
+      },
+      right() {
+        setCurrentFocus(focusManagerRef.current.getNext());
+      },
+      confirm() {
+        clickCurrentFocus();
+      },
+    },
+    true,
+    {
+      onActivate: () => {
+        // setTimeout(() => {
+        setCurrentFocus(focusManagerRef.current.setFocusItem(0));
+        // }, 500);
+      },
+    },
+  );
+
+  const focusManagerRef = useRef(
+    new FocusAttributeManager(formRef, getFocusContext(), {}),
+  );
 
   const handleSubmit = (event) => {
     event.preventDefault();
@@ -72,6 +107,7 @@ export default function CreatePlayer({ onCreate, onCancel, isCancelDisabled }) {
       onCancel();
     }
   };
+
   return (
     <form
       ref={formRef}
@@ -91,22 +127,37 @@ export default function CreatePlayer({ onCreate, onCancel, isCancelDisabled }) {
         }}
       >
         <GameInput
-          autoFocus={true}
+          // autoFocus={true}
           type="text"
           name="name"
           placeholder=""
           minLength="3"
           required
           autoComplete="country"
+          data-focus={0}
+          data-focus-context={getFocusContext()}
         />
       </InputGroup>
       <div style={{ display: "flex" }}>
         {!isCancelDisabled && (
-          <GameButton onClick={handleClickCancelBtn} className="btn-secondary">
+          <GameButton
+            type="button"
+            onClick={handleClickCancelBtn}
+            className="btn-secondary"
+            data-focus={1}
+            data-focus-context={getFocusContext()}
+          >
             Cancel
           </GameButton>
         )}
-        <GameButton onClick={handleClickOkBtn}>OK</GameButton>
+        <GameButton
+          type="button"
+          onClick={handleClickOkBtn}
+          data-focus={2}
+          data-focus-context={getFocusContext()}
+        >
+          OK
+        </GameButton>
       </div>
     </form>
   );

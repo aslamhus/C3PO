@@ -1,4 +1,4 @@
-import React, { useEffect, useReducer, useState } from "react";
+import React, { useCallback, useEffect, useReducer, useRef } from "react";
 import { GamePlayerContext } from "./context";
 import { GAME_PLAYER_ACTIONS, initialState, reducer } from "./Reducer";
 import useSave from "../../GameSave/hooks/useSave";
@@ -6,23 +6,28 @@ import { DEFAULT_PLAYER_NAME } from "./Reducer";
 
 export default function GamePlayerContextProvider({ children }) {
   const [state, dispatch] = useReducer(reducer, initialState);
-  const [mounted, setMounted] = useState(false);
-  const { saveFiles, findSaveFileForPlayerWithName } = useSave();
+  const { findSaveFileForPlayerWithName, subscribe, saveManagerRef } =
+    useSave();
+  const unsubscribeRef = useRef();
 
-  useEffect(() => {
-    if (mounted || !saveFiles?.length) return;
+  const getLastSave = (saveFiles) => {
     const lastSave =
       saveFiles[0] ?? findSaveFileForPlayerWithName(DEFAULT_PLAYER_NAME);
-    console.log("lastSave?", lastSave);
+    dispatch({
+      type: GAME_PLAYER_ACTIONS.setPlayer,
+      payload: lastSave?.player,
+    });
 
-    if (lastSave) {
-      dispatch({
-        type: GAME_PLAYER_ACTIONS.setPlayer,
-        payload: lastSave.player,
-      });
-    }
-    setMounted(true);
-  }, [saveFiles]);
+    unsubscribeRef.current();
+  };
+
+  /**
+   * Subscribe to the save manager and get the last save as soon as the data is updated.
+   *
+   */
+  useEffect(() => {
+    unsubscribeRef.current = subscribe(getLastSave);
+  }, []);
 
   return (
     <GamePlayerContext.Provider value={[state, dispatch]}>

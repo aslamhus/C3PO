@@ -5,7 +5,7 @@ export const GAME_STAGE_VIEWS = {
 
 export const GAME_STAGE_ACTIONS = {
   setGameStageView: "setGameStageView",
-  toggleShowLoader: "showLoader",
+  toggleShowLoader: "toggleShowLoader",
   setConstraints: "setConstraints",
   load: "load",
   blur: "blur",
@@ -15,7 +15,6 @@ export const GAME_STAGE_ACTIONS = {
 export const initialState = {
   stageView: GAME_STAGE_VIEWS.startScreen,
   loaded: false,
-  gameStageRef: null,
   blur: false,
   showLoader: false,
   constraints: { x: [0, "50%"], y: [0, "100%"] },
@@ -45,7 +44,6 @@ export const reducer = (state, action) => {
       return {
         ...state,
         loaded: true,
-        gameStageRef: action.payload,
       };
 
     case "blur":

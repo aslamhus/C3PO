@@ -23,8 +23,6 @@ export const testC3POAnimations = async ({ state, actions, control }) => {
   // });
   await c3po.animate(c3po.body, { rotate: 0, duration: 0.5 * speed });
 
-  await c3po.walk(-40, { steps: 9, duration: 3 * speed });
-
   await c3po.proposeIdea();
   // await c3po.stop();
   await c3po.rest();

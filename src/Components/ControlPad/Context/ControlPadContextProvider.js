@@ -1,53 +1,78 @@
-import React, { useEffect, useReducer, useRef } from "react";
+import React, { useEffect, useReducer, useRef, useLayoutEffect } from "react";
 import { ControlPadContext } from "./context";
 import ControlPadManager from "../ControlPadManager";
 
 export default function ControlPadContextProvider({ children }) {
   const controlPadManagerRef = useRef(
     new ControlPadManager({
-      onPop,
-      onPush,
+      onSet: (lastAction) => {
+        const scope = controlPadManagerRef.current?.currentScope;
+        if (scope?.getOptions()?.onActivate instanceof Function) {
+          scope.getOptions().onActivate(lastAction);
+        }
+      },
+      onPop: (popped, lastAction) => {
+        // const scope = controlPadManagerRef.current?.currentScope;
+        // if (scope?.getOptions()?.onActivate instanceof Function) {
+        //   scope.getOptions().onActivate(lastAction);
+        // }
+      },
+      onPush: (popped, lastAction) => {
+        const scope = controlPadManagerRef.current?.currentScope;
+        if (scope?.getOptions()?.onActivate instanceof Function) {
+          scope.getOptions().onActivate(lastAction);
+        }
+      },
     }),
   );
 
-  const onPop = (popped) => {
-    console.log("CURRENT SCOPE", controlPadManagerRef.current.currentScope);
+  const handleWindowBlur = (event) => {
+    lastFocusBeforeWindowBlurRef.current = document.activeElement;
   };
 
-  const onPush = (popped) => {
-    console.log("CURRENT SCOPE", controlPadManagerRef.current.currentScope);
+  const handleWindowFocus = (event) => {
+    if (lastFocusBeforeWindowBlurRef.current) {
+      lastFocusBeforeWindowBlurRef.current.focus();
+    }
   };
+  const lastFocusBeforeWindowBlurRef = useRef();
+
   const currentFocusRef = useRef(document.activeElement);
 
   const globalKeyPressListener = (event) => {
-    const { key } = event;
+    const { key, code } = event;
     switch (key) {
       case "ArrowUp":
-        controlPadManagerRef.current.up();
+        controlPadManagerRef.current.up(event);
         break;
       case "ArrowDown":
-        controlPadManagerRef.current.down();
+        controlPadManagerRef.current.down(event);
         break;
       case "ArrowLeft":
-        controlPadManagerRef.current.left();
+        controlPadManagerRef.current.left(event);
         break;
       case "ArrowRight":
-        controlPadManagerRef.current.right();
+        controlPadManagerRef.current.right(event);
         break;
       case "Enter":
-        controlPadManagerRef.current.confirm();
+        controlPadManagerRef.current.confirm(event);
         break;
       case "Escape":
       case "Backspace":
-        controlPadManagerRef.current.cancel();
+        controlPadManagerRef.current.cancel(event);
         break;
     }
   };
 
-  useEffect(() => {
+  useLayoutEffect(() => {
+    window.addEventListener("blur", handleWindowBlur);
+    window.addEventListener("focus", handleWindowFocus);
     document.addEventListener("keydown", globalKeyPressListener);
-    return () =>
+    return () => {
       document.removeEventListener("keydown", globalKeyPressListener);
+      window.removeEventListener("blur", handleWindowBlur);
+      window.removeEventListener("focus", handleWindowFocus);
+    };
   }, []);
 
   return (

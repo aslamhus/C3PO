@@ -1,5 +1,5 @@
 @use "@styles/_vars";
-.top-menu {
+.options-top-menu {
   position: absolute;
   z-index: 1024;
   top: 0;
@@ -9,10 +9,13 @@
   padding: 0.05rem;
   //   background: vars.$primary-800;
   //   border: 1px solid vars.$primary-400;
-  border-bottom-left-radius: 20px;
+  // border-bottom-left-radius: 20px;
 
   button {
     background: transparent;
     border: none;
+    padding: 0;
+    margin: 0 0.5cqw;
+    font-size: 2cqw !important;
   }
 }

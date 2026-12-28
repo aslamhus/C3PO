@@ -1,0 +1,18 @@
+{
+  "name": "yasminehusain/sylvan-binary",
+  "type": "project",
+  "require": {
+    "aslamhus/db": "^3.0"
+  },
+  "license": "MIT",
+  "autoload": {
+    "psr-4": {
+      "Yasminehusain\\SylvanBinary\\": "src/backend/classes/"
+    }
+  },
+  "authors": [
+    {
+      "name": "yasminehusain"
+    }
+  ]
+}

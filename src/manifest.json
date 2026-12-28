@@ -1,0 +1,21 @@
+{
+  "short_name": "Star Wars",
+  "name": "Star Wars Binary Decoder",
+  "manifest_version": 2.2,
+  "icons": [
+    {
+      "src": "./images/star-wars-binary-decoder-favicon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "./images/star-wars-binary-decoder-favicon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ],
+  "start_url": "/games/",
+  "display": "fullscreen",
+  "theme_color": "black",
+  "background_color": "white"
+}

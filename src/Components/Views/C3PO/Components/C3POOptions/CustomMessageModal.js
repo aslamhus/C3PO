@@ -17,7 +17,6 @@ export default function CustomMessageModal({ show, closeModal, onSetMessage }) {
   const ref = useRef();
 
   const onCustomMessageFormSubmit = (data) => {
-    console.log("onCustomMessageFormSubmit", data);
     const { customMessage } = data;
 
     onSetMessage(customMessage.toUpperCase());

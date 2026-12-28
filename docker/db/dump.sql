@@ -1,5 +1,6 @@
 CREATE TABLE IF NOT EXISTS `star_wars` (
     `id` int(11) AUTO_INCREMENT,
-    `saveFiles` JSON NULL,
+    `save_files` JSON NULL,
+    `updated_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     PRIMARY KEY (`id`)
 );

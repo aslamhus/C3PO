@@ -33,3 +33,7 @@ root.render(
     </GamePlayerContextProvider>
   </GameSaveContextProvider>,
 );
+
+if (module?.hot) {
+  module.hot.accept();
+}

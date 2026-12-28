@@ -271,7 +271,9 @@ export const useGameSound = () => {
 
   const toggleMute = () => {
     trackManagerRef.current.setIsMuted(!state.isMuted);
-    player.options.setIsMuted(!state.isMuted);
+    if (player) {
+      player.options.setIsMuted(!state.isMuted);
+    }
     dispatch({ type: GAME_SOUND_ACTIONS.setMute, payload: !state.isMuted });
   };
 

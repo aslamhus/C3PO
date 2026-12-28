@@ -86,7 +86,7 @@ class R2D2Animate extends CharacterAnimate {
     const tl = gsap.timeline({});
     let rotate = Math.abs(degree * direction);
     let sign = direction === 1 ? "+" : "-";
-    console.log("tip", { direction, rotate }, `${sign}=${rotate}deg`);
+    // console.log("tip", { direction, rotate }, `${sign}=${rotate}deg`);
     tl.to(this.getBody(), { rotate: `${sign}=${rotate}deg`, duration });
     // this.mainTimeline.addAction(tl, "tip");
     return tl;

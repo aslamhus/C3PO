@@ -239,7 +239,6 @@ export const useSpeak = ({ getAnimator, onAfterSpeak, onTapToContinue }) => {
   }, [isTypingComplete]);
 
   useEffect(() => {
-    // console.log("isSpeaking useEffect -> ", isSpeaking);
     if (!show) return;
   }, [isSpeaking]);
 
@@ -247,7 +246,10 @@ export const useSpeak = ({ getAnimator, onAfterSpeak, onTapToContinue }) => {
     speak,
     dismissSpeechBubble,
     isSpeakingRef,
-    state,
+    state: {
+      ...state,
+      currentSpeaker,
+    },
     setSpeechBubbleAnchor,
     getSpeechBubbleAnchor,
     setOffset,

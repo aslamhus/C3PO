@@ -7,10 +7,10 @@ export const STORAGE_ITEM = "yasgames-star-wars";
 
 import * as types from "../types";
 import Player from "../../GamePlayer/Player";
+import useDatabase from "./useDatabase";
 
 /**
  * Use Save
- * @returns {types.UseSaveReturn}
  */
 export default function useSave() {
   /**
@@ -23,7 +23,13 @@ export default function useSave() {
    * @param {types.SaveFiles} saveFiles
    */
   const saveToLocalStorage = (saveFiles) => {
-    localStorage.setItem(STORAGE_ITEM, JSON.stringify(saveFiles));
+    localStorage.setItem(
+      STORAGE_ITEM,
+      JSON.stringify({
+        updated_at: Date.now(),
+        save_files: saveFiles,
+      }),
+    );
   };
 
   const saveToStorage = () => {
@@ -34,6 +40,14 @@ export default function useSave() {
     saveToLocalStorage(newSaveFiles);
     // update db (TODO)
   };
+
+  const saveToDatabase = () => {
+    const { current: saveManager } = saveManagerRef;
+    const newSaveFiles = [...saveManager.getSaveFiles()];
+    db.save(newSaveFiles);
+  };
+
+  const db = useDatabase();
 
   const subscribe = (listener) => saveManagerRef.current.subscribe(listener);
 
@@ -48,6 +62,7 @@ export default function useSave() {
     const { current: saveManager } = saveManagerRef;
     saveManager.save(new SaveFile(player), overwrite);
     saveToStorage();
+    saveToDatabase();
   };
 
   /**
@@ -71,5 +86,6 @@ export default function useSave() {
     findSaveFileForPlayerWithName,
     saveManagerRef,
     saveToStorage,
+    saveToDatabase,
   };
 }

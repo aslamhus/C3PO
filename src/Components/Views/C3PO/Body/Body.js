@@ -10,7 +10,6 @@ import { C3POFeeling } from "../animations/feelings/feelings.js";
 const Body = React.forwardRef((props, ref) => {
   const { children, style, isSpeaking, className, energy, ...otherProps } =
     props;
-
   const bodyClassNames = classNames("body-container", className, {
     faint: C3POFeeling.faint(energy),
     dazed: C3POFeeling.dazed(energy),

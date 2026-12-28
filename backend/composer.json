@@ -2,12 +2,12 @@
   "name": "yasminehusain/sylvan-binary",
   "type": "project",
   "require": {
-    "aslamhus/db": "^3.0"
+    "vlucas/phpdotenv": "*"
   },
   "license": "MIT",
   "autoload": {
     "psr-4": {
-      "Yasminehusain\\SylvanBinary\\": "src/backend/classes/"
+      "Yasminehusain\\SylvanBinary\\": "classes/"
     }
   },
   "authors": [

@@ -4,19 +4,18 @@ import common from "./webpack.common.js";
 import * as url from "url";
 const __dirname = url.fileURLToPath(new URL(".", import.meta.url));
 import webpack from "webpack";
+import BrowserSyncPlugin from "browser-sync-webpack-plugin";
 
 export default merge(common, {
   mode: "development",
 
   devtool: "eval-source-map",
-  plugins: [
-    new webpack.DefinePlugin({
-      ENV: JSON.stringify("development"),
-    }),
-  ],
+
   devServer: {
     devMiddleware: {
       publicPath: "auto",
+      serverSideRender: false,
+      writeToDisk: true,
     },
     static: {
       directory: path.join(__dirname, "../../dist"),
@@ -24,6 +23,33 @@ export default merge(common, {
     open: ["/index.html"],
     compress: true,
     hot: true,
+    host: "localhost",
     port: 9000,
   },
+  plugins: [
+    new webpack.DefinePlugin({
+      ENV: JSON.stringify("development"),
+    }),
+    new BrowserSyncPlugin(
+      {
+        proxy: "http://localhost:8888",
+        port: 3003,
+        files: [
+          {
+            match: ["**/*.php"],
+            fn: async function (event, file) {
+              if (event === "change") {
+                const bs = await import("browser-sync");
+                bs.get("bs-webpack-plugin");
+                console.log("****** browser sync reload", file);
+              }
+            },
+          },
+        ],
+      },
+      {
+        reload: false,
+      },
+    ),
+  ],
 });

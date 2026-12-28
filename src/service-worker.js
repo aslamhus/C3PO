@@ -1,12 +1,11 @@
 import C3PO_Assets from "./Components/Views/C3PO/assets";
 import { BASE_PATH } from "./config";
-
 /**
  * Service Worker
  *
  * @type {ServiceWorkerGlobalScope} self
  */
-const cacheName = "binary-decoder-cache-3.372";
+const cacheName = "binary-decoder-cache-3.382";
 self.addEventListener("activate", (event) => {
   console.log(`%c${cacheName} activating`, "color:green; font-weight:bold");
 
@@ -40,7 +39,8 @@ self.addEventListener("install", (event) => {
     //   ...C3PO_Assets.fonts,
     // import all cached files
   ];
-  console.log("installing " + cacheName, filesToCache);
+  console.log(`%c${cacheName} installing`, "color:orange; font-weight:bold");
+  console.log("files to cache", filesToCache);
   event.waitUntil(
     caches.open(cacheName).then((cache) =>
       cache
@@ -64,8 +64,9 @@ const cacheFirst = async ({ request, fallbackUrl }) => {
 
   const cache = await caches.open(cacheName);
   const responseFromCache = await cache.match(request);
+  // do not cache api requests
+
   if (responseFromCache) {
-    console.log("asset already in cache", request?.url);
     return responseFromCache;
   }
 
@@ -73,7 +74,16 @@ const cacheFirst = async ({ request, fallbackUrl }) => {
   // try to get the resource from the network.
   try {
     const responseFromNetwork = await fetch(request);
-    console.log("asset received, put in cache", request?.url, { request });
+    if (
+      request?.url.includes("backend/api") ||
+      request?.url.includes("hot-update") ||
+      request.url.includes("sockjs-node") ||
+      request.url.includes("webpack-dev-server")
+    ) {
+      // console.info("do not cache request", request?.url);
+      return responseFromNetwork;
+    }
+    // console.log("asset received, put in cache", request?.url, { request });
     // If the network request succeeded, clone the response:
     // - put one copy in the cache, for the next time
     // - return the original to the app
@@ -108,7 +118,7 @@ self.addEventListener("fetch", (event) => {
 // listen to the client
 self.addEventListener("message", (event) => {
   if (event.data?.action === "skipWaiting") {
-    console.log("skip waiting!");
+    // console.log("skip waiting!");
     self.skipWaiting();
   }
 });

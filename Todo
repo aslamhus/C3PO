@@ -5,11 +5,14 @@
 // TODO: If first letter is not part of current char set, switch to that char set
 // then switch back
 
-- \*MAJOR TODO - when beating the game, any player can play multi player - check usememo game history options
-
+- add pause when mobile app is not in focus
+- add "later" option to service worker update available
+- add loading screen for caching
+- MAJOR TODO - when beating the game, any player can play multi player - check usememo game history options
+- when internet is lost and save files are saved, used service worker to check for internet connection and update the database saves accordingly
+- error when restarting the game during intro (I think intro function continue to play out)
 - when decoding the custom word, c3po should say it. i.e. something like... "Buttface." That sounds terribly important. or "Skeleton." I'm glad we decoded that. or "Hippo!" Goodness gracious me.
 - display bits is flashing after all bits appear
-- r2d2 speaking red indicator not flashing
 - mobile speech bubble cut off by settings / sond
 - skip intro button showed for some reason after beating the game
 - you need to update the history use memos after beating the game / changing player

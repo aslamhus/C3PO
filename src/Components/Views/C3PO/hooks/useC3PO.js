@@ -102,7 +102,7 @@ export const useC3PO = ({ stage, isMobile }) => {
 
   const speak = (...args) => {
     setSpeechBubbleAnchor(getAnimator().getBody().querySelector(".head"));
-    setOffset({ x: 0, y: isMobile ? "-15%" : "-15%" });
+    setOffset({ x: 0, y: !isMobile ? "-12.5%" : "-12.5%" });
     return _speak(...args);
   };
 

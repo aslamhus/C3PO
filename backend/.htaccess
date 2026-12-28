@@ -1,8 +1,3 @@
 Options -Indexes
 DirectoryIndex index.php
 
-<FilesMatch "(?<!\.php)$">
-    Require all denied
-    Require local
-    Require host browncowproductions.ca
-</FilesMatch>

@@ -29,11 +29,11 @@ export default function C3POApp({ isMobile }) {
   };
   const hasPlayed = useMemo(
     () => player.getHistory(BinaryDecoder).played,
-    [player],
+    [player?.getName()],
   );
   const storyComplete = useMemo(
     () => player.getHistory(BinaryDecoder).storyComplete,
-    [player],
+    [player?.getName()],
   );
 
   const preloader = usePreload({

@@ -34,13 +34,13 @@ export const displayBits = (
       },
     },
   ];
-  console.log("displayBIts", {
-    totalBits,
-    bitFadeInDuration,
-    individualDurationTooShort,
-    bits,
-    totalDuration,
-  });
+  // console.log("displayBIts", {
+  //   totalBits,
+  //   bitFadeInDuration,
+  //   individualDurationTooShort,
+  //   bits,
+  //   totalDuration,
+  // });
   if (isBit || individualDurationTooShort) {
     tl.add(fadeInBits(...params));
   } else {

@@ -28,6 +28,7 @@ const VIEW_STATES = {
 };
 
 const POWER_UPS = [HealPowerUp, HintConsumable];
+
 export default function LevelUp({
   level,
   hidden,
@@ -62,24 +63,26 @@ export default function LevelUp({
    * @returns {Array<PowerUp>}
    */
   const getBonuses = () => {
-    let randomBonuses = [getRandomArrayElement(POWER_UPS)];
-    const randomChance = Math.random() * 10;
-    // console.log(
-    //   "randomChance",
-    //   randomChance,
-    //   "greater than 5?",
-    //   randomChance > 5,
-    // );
-    if (Math.random() * 10 > 5) {
-      randomBonuses.push(getRandomArrayElement(POWER_UPS));
+    // first level up get two bonuses
+    if (parseInt(level) == 1) {
+      return [HealPowerUp, HintConsumable];
     }
+    const randomChance = Math.floor(Math.random() * 10);
+    if (randomChance > 5) {
+      let randomBonuses = [getRandomArrayElement(POWER_UPS)];
+      if (Math.random() * 10 > 6) {
+        randomBonuses.push(getRandomArrayElement(POWER_UPS));
+      }
 
-    return randomBonuses;
+      return randomBonuses;
+    }
+    return [];
   };
 
   const levelUp = async () => {
     await startLevelUpAnimation();
     const levelBonus = getBonuses();
+    console.log("levelBonus " + level, levelBonus);
     setBonuses([...levelBonus]);
     setViewState(VIEW_STATES.STATS);
 
@@ -157,6 +160,12 @@ export default function LevelUp({
       setShowLevelUp(false);
     }
   }, [hidden]);
+
+  useEffect(() => {
+    if (viewState === VIEW_STATES.GET_EQUIPPED && !bonuses.length) {
+      pushNextState(1);
+    }
+  }, [viewState]);
 
   // useEffect(() => {
   //   console.log("LEVEL UP -> ", {

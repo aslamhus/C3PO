@@ -10,4 +10,4 @@ Game Stage represents the viewing field for the game. Game Control contains all 
 
 GameStage may access game control methods by being exposesd to the game control hook, useGameControl. i.e. beginGame is a game control method that is exposed to the game stage button that starts the game.
 
-#### Begin Game
+### Docker

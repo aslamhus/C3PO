@@ -10,7 +10,8 @@ import Player from "../../GamePlayer/Player";
 import useSave from "./useSave";
 
 export default function useSaveFiles() {
-  const { saveManagerRef, subscribe, saveToStorage } = useSave();
+  const { saveManagerRef, subscribe, saveToStorage, saveToDatabase } =
+    useSave();
   const [saveFiles, setSaveFiles] = useState(
     saveManagerRef.current?.getSaveFiles() ?? [],
   );
@@ -21,6 +22,7 @@ export default function useSaveFiles() {
   const removeSaveFile = (saveFile) => {
     saveManagerRef.current.removeSaveFile(saveFile);
     saveToStorage();
+    saveToDatabase();
   };
 
   const updateSaveFiles = () => {

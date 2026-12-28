@@ -11,7 +11,7 @@ class SaveManager {
   /**
    * @param {types.SaveFiles|undefined} saveFiles
    */
-  constructor(saveFiles) {
+  constructor(saveFiles, key) {
     if (saveFiles && typeof saveFiles != "object") {
       throw new Error(
         "Invalid save file. Expected object but found " + typeof saveFiles,
@@ -20,6 +20,7 @@ class SaveManager {
     this.id = getUniqid();
     this.saveFiles = saveFiles ?? [];
     this.listeners = [];
+    this.key = key ?? this.id;
     // Use proxy so that we can subscribe to save files changes
     const proxy = new Proxy(this, {
       set: function (obj, prop, value) {
@@ -52,6 +53,10 @@ class SaveManager {
     return this.saveFiles;
   }
 
+  getKey() {
+    return this.key;
+  }
+
   /**
    * Save
    *
@@ -80,7 +85,6 @@ class SaveManager {
     if (index > -1) {
       const newSaveFiles = [...this.saveFiles];
       newSaveFiles.splice(index, 1);
-      console.log("remove save file", this.saveFiles);
       this.saveFiles = newSaveFiles;
     }
   }
@@ -108,6 +112,20 @@ class SaveManager {
   sort() {
     this.saveFiles = this.saveFiles.sort(sortSaveFiles);
   }
+  /**
+   *
+   * @param {SaveManager} a
+   * @param {SaveManager} b
+   */
+  static compare(a, b) {
+    const aSave = a.saveFiles?.[0]?.lastSaveTimestamp;
+    const bSave = b.saveFiles?.[0]?.lastSaveTimestamp;
+    // console.log(`a(${a.key}) vs. b(${b.key})`, aSave, bSave);
+    if (!aSave) return b;
+    if (!bSave) return a;
+    if (aSave > bSave) return a;
+    return b;
+  }
 
   /**
    * Factory function for SaveManager from plain object
@@ -116,7 +134,7 @@ class SaveManager {
    * @param {Object} saveFiles
    * @returns
    */
-  static fromObject(saveFiles) {
+  static fromObject(saveFiles, key) {
     // parse save files into SaveFile
     const data = [];
     if (saveFiles && Array.isArray(saveFiles)) {
@@ -127,7 +145,7 @@ class SaveManager {
         }
       });
     }
-    return new SaveManager(data);
+    return new SaveManager(data, key);
   }
 }
 

@@ -75,6 +75,8 @@ class C3POAnimate extends CharacterAnimate {
     const speakTimeline = this.mainTimeline.getAction("speak");
     if (speakTimeline) {
       speakTimeline.revert();
+      // maybe make sure his head does not go back to a rotated position?
+      gsap.set(this.bodyParts.head.head, { rotate: 0 });
       this.mainTimeline.removeAction("speak");
     }
   }
@@ -241,7 +243,6 @@ class C3POAnimate extends CharacterAnimate {
    */
   calcStepsToWalk(xPercent) {
     const steps = Math.ceil(xPercent * 100 * 0.275);
-    console.log("steps", steps);
     return steps;
   }
 

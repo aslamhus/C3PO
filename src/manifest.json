@@ -1,7 +1,7 @@
 {
   "short_name": "Star Wars",
   "name": "Star Wars Binary Decoder",
-  "manifest_version": 2.2,
+  "manifest_version": 3.382,
   "icons": [
     {
       "src": "./images/star-wars-binary-decoder-favicon-192.png",

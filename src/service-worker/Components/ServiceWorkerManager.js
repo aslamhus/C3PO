@@ -14,7 +14,7 @@ export default function ServiceWorkerManager({}) {
   const getWorker = () => workerRef.current;
 
   const handleRegistration = (registration) => {
-    console.log("worker registered");
+    // console.log("worker registered");
     registration.addEventListener("updatefound", () => {
       workerRef.current =
         registration.installing || registration.waiting || registration.active;

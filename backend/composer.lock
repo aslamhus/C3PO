@@ -4,48 +4,8 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "a4b02caf8d6967af8e365d23116f4177",
+    "content-hash": "b901babd7986bdc46a6bc8d6661c6eaf",
     "packages": [
-        {
-            "name": "aslamhus/db",
-            "version": "v3.0.2",
-            "source": {
-                "type": "git",
-                "url": "https://github.com/aslamhus/DB.git",
-                "reference": "86e260a624ca8eb31acdfb0da84290b1f143d19c"
-            },
-            "dist": {
-                "type": "zip",
-                "url": "https://api.github.com/repos/aslamhus/DB/zipball/86e260a624ca8eb31acdfb0da84290b1f143d19c",
-                "reference": "86e260a624ca8eb31acdfb0da84290b1f143d19c",
-                "shasum": ""
-            },
-            "require": {
-                "vlucas/phpdotenv": "^5.4"
-            },
-            "type": "library",
-            "autoload": {
-                "psr-4": {
-                    "Database\\": "src"
-                }
-            },
-            "notification-url": "https://packagist.org/downloads/",
-            "license": [
-                "MIT"
-            ],
-            "authors": [
-                {
-                    "name": "aslamhus",
-                    "email": "aslam.percy.husain@gmail.com"
-                }
-            ],
-            "description": "A class for handling mysql database",
-            "support": {
-                "issues": "https://github.com/aslamhus/DB/issues",
-                "source": "https://github.com/aslamhus/DB/tree/v3.0.2"
-            },
-            "time": "2025-04-25T22:15:59+00:00"
-        },
         {
             "name": "graham-campbell/result-type",
             "version": "v1.2.0",

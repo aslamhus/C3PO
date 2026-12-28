@@ -54,11 +54,11 @@ export default function BinaryMessage({
     message,
     hidden,
     onDisplayBytes: () => {
-      console.log("bytes ready -> display bits", {
-        bytesReady,
-        isMounted,
-        binaryRef,
-      });
+      // console.log("bytes ready -> display bits", {
+      //   bytesReady,
+      //   isMounted,
+      //   binaryRef,
+      // });
       displayBits(binaryRef, 0, sound, ".byte-bits", "chirp")
         .play()
         .then(() => {
@@ -253,7 +253,6 @@ export default function BinaryMessage({
       // control.disableKeys(preDecodedChars);
     }
     setBytesDisplayed(false);
-    console.log("message", message);
   }, [message]);
 
   useEffect(() => {

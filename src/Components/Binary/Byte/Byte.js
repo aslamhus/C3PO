@@ -127,7 +127,7 @@ export const Byte = React.forwardRef((props, ref) => {
     if (wordFound && !wordFoundAnimationComplete) {
       startWordFoundAnimation();
 
-      console.log("WORD DECODED");
+      // console.log("WORD DECODED");
       if (onWordDecoded instanceof Function) {
         onWordDecoded({ char, id, binaryCode, byteRef });
       }

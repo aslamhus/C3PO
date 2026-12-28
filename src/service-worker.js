@@ -5,7 +5,7 @@ import { BASE_PATH } from "./config";
  *
  * @type {ServiceWorkerGlobalScope} self
  */
-const cacheName = "binary-decoder-cache-3.382";
+const cacheName = "binary-decoder-cache-3.384";
 self.addEventListener("activate", (event) => {
   console.log(`%c${cacheName} activating`, "color:green; font-weight:bold");
 
@@ -77,10 +77,10 @@ const cacheFirst = async ({ request, fallbackUrl }) => {
     if (
       request?.url.includes("backend/api") ||
       request?.url.includes("hot-update") ||
-      request.url.includes("sockjs-node") ||
-      request.url.includes("webpack-dev-server")
+      request?.url.includes("sockjs-node") ||
+      request?.url.includes("webpack-dev-server")
     ) {
-      // console.info("do not cache request", request?.url);
+      console.info("do not cache request", request?.url);
       return responseFromNetwork;
     }
     // console.log("asset received, put in cache", request?.url, { request });

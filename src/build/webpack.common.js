@@ -32,8 +32,7 @@ export default {
   },
   output: {
     path: path.resolve(__dirname, "../../dist"),
-    hotUpdateMainFilename: ".hot/[runtime].[fullhash].hot-update.json",
-    hotUpdateChunkFilename: ".hot/[id].[fullhash].hot-update.js",
+
     copy: [
       { from: ["./backend"], to: "./backend/" },
       { from: ["./src/.htaccess"], to: "./" },

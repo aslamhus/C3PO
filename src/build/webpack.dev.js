@@ -8,9 +8,11 @@ import BrowserSyncPlugin from "browser-sync-webpack-plugin";
 
 export default merge(common, {
   mode: "development",
-
   devtool: "eval-source-map",
-
+  output: {
+    hotUpdateMainFilename: "hot/[runtime].[fullhash].hot-update.json",
+    hotUpdateChunkFilename: "hot/[id].[fullhash].hot-update.js",
+  },
   devServer: {
     devMiddleware: {
       publicPath: "auto",
@@ -20,8 +22,10 @@ export default merge(common, {
     static: {
       directory: path.join(__dirname, "../../dist"),
     },
-    open: ["/index.html"],
     compress: true,
+
+    open: true,
+    liveReload: false,
     hot: true,
     host: "localhost",
     port: 9000,
@@ -41,7 +45,9 @@ export default merge(common, {
               if (event === "change") {
                 const bs = await import("browser-sync");
                 bs.get("bs-webpack-plugin");
+                bs.reload();
                 console.log("****** browser sync reload", file);
+                return;
               }
             },
           },
